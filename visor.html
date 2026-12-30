@@ -335,20 +335,25 @@
     let joyActive = false;
     let joyPointerId = null;
 
-    // Detecta si un material es Hidrosanitario / MEP por NOMBRE o por COLOR de sistema (azul, rojo, verde, amarillo, cyan)
+    // Detecta si un material es Hidrosanitario / MEP excluyendo primero arquitectura, ventanas y áreas verdes
     function esMaterialMep(nombre, colorFactor) {
       const n = (nombre || '').toLowerCase();
-      const porNombre = /(pvc|cpvc|ppr|tuboplus|rotoplas|polipropileno|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|hidr[aá]ul|sanitar|pluvial|agua|water|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|bomba|cisterna|tinaco|calentador|fr[ií]a|caliente|cold|hot|ventila|gas|mep|conexi[oó]n|fitting|codo|tee|inodoro|lavabo|tarja|regadera|coladera|azul|rojo|verde|naranja|amarillo|cyan|blue|red|green|orange|yellow|af|ac)/.test(n);
+
+      // 1. Excluir siempre elementos arquitectónicos, ventanas, madera y áreas verdes
+      const esArqOVerde = /(pasto|c[eé]sped|grass|jard[ií]n|garden|[aá]rea verde|zona verde|planta|vegeta|[aá]rbol|tree|tierra|terreno|site|topograf|banqueta|calle|asfalto|ventana|window|marco|frame|cancel|puerta|door|madera|wood|parota|cedro|roble|nogal|muro|wall|losa|piso|floor|techo|plaf[oó]n|concreto|concrete|chukum|vidrio|cristal|glass|escalera|stair|barandal|p[eé]rgola|aluminio)/.test(n);
+      if (esArqOVerde) return false;
+
+      // 2. Materiales y sistemas MEP por nombre exacto
+      const porNombre = /(cloruro|polivinilo|polyvinyl|chloride|pvc|cpvc|upvc|ppr|tuboplus|rotoplas|polipropileno|polietileno|polyethylene|pead|hdpe|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|galvaniz|hidr[aá]ul|sanitar|pluvial|agua|water|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|bomba|cisterna|tinaco|calentador|fr[ií]a|caliente|cold|hot|ventila|gas|mep|conexi[oó]n|fitting|codo|tee|inodoro|lavabo|tarja|regadera|coladera|amarillo|yellow|cyan|\baf\b|\bac\b)/.test(n);
       if (porNombre) return true;
 
-      // Detección por color puro de sistema en Revit (cuando el material viene con nombre genérico)
+      // 3. Detección por color puro de sistema en Revit (solo azul/cyan, rojo puro y amarillo puro; sin verde para no atrapar pasto)
       if (Array.isArray(colorFactor) && colorFactor.length >= 3) {
         const [r, g, b] = colorFactor;
         const esAzulOCyan = (b > 0.35 && b > r + 0.14) || (g > 0.40 && b > 0.40 && r < 0.28);
-        const esRojoVivo = (r > 0.50 && g < 0.22 && b < 0.22);
-        const esVerdeVivo = (g > 0.35 && g > r + 0.12 && g > b + 0.12);
-        const esAmarilloVivo = (r > 0.55 && g > 0.50 && b < 0.22);
-        if (esAzulOCyan || esRojoVivo || esVerdeVivo || esAmarilloVivo) return true;
+        const esRojoPuro = (r > 0.58 && g < 0.18 && b < 0.18);
+        const esAmarilloPuro = (r > 0.65 && g > 0.58 && b < 0.18);
+        if (esAzulOCyan || esRojoPuro || esAmarilloPuro) return true;
       }
       return false;
     }
@@ -835,8 +840,8 @@
           mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 0]);
         } else if (soloArqTransparente) {
           if (st.esMep) {
-            mat.setAlphaMode(st.origAlpha);
-            mat.pbrMetallicRoughness.setBaseColorFactor(st.origColor);
+            mat.setAlphaMode('OPAQUE');
+            mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 1.0]);
           } else {
             mat.setAlphaMode('BLEND');
             mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidadGlobal]);
