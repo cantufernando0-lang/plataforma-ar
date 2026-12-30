@@ -2,23 +2,41 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Visor WebAR 1:1 | Control de Obra</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Visor WebAR & Modo Juego | Control de Obra</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --glass: rgba(18, 20, 26, 0.85);
-      --border: rgba(255, 255, 255, 0.15);
+      --glass: rgba(18, 20, 26, 0.86);
+      --border: rgba(255, 255, 255, 0.16);
       --accent: #d4a373;
       --locked: #22c55e;
       --info: #38bdf8;
       --bim: #a855f7;
+      --game: #f59e0b;
       --text: #f3f4f6;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body, html { width: 100%; height: 100%; background: #0f1115; overflow: hidden; color: var(--text); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-user-select: none; user-select: none; }
+    body, html { width: 100%; height: 100%; background: #0f1115; overflow: hidden; color: var(--text); transition: background 0.4s ease; }
+
+    /* Apariencia de Videojuego (Cielo diurno vibrante) */
+    body.game-look {
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 38%, #bae6fd 68%, #e2e8f0 100%);
+    }
 
     model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+
+    /* Mira central estilo videojuego */
+    #crosshair {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; pointer-events: none; z-index: 10; opacity: 0.75;
+    }
+    #crosshair::before, #crosshair::after {
+      content: ""; position: absolute; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    }
+    #crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
+    #crosshair::after { left: 8px; top: 0; width: 2px; height: 18px; }
+    body.game-look #crosshair { display: block; }
 
     /* Escudo táctil invisible para bloquear movimientos/escala en AR */
     #ar-lock-shield {
@@ -79,15 +97,63 @@
     .bim-val { color: var(--text); font-weight: 500; text-align: right; word-break: break-word; }
     .bim-note { font-size: 0.72rem; color: #d4a373; margin-top: 8px; line-height: 1.35; }
 
-    /* Panel de herramientas */
+    /* Controles de Modo Videojuego (Joystick + Control de Altura) */
+    #game-controls {
+      display: none; position: fixed; inset: 0; z-index: 11; pointer-events: none;
+    }
+    #game-controls.active { display: block; }
+
+    /* Joystick Virtual (Izquierda) */
+    #joystick-zone {
+      position: absolute; bottom: 26px; left: 24px;
+      width: 124px; height: 124px; border-radius: 50%;
+      background: rgba(15, 17, 21, 0.55); border: 2px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px); pointer-events: auto; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    #joystick-knob {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706);
+      border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      transform: translate(0px, 0px); pointer-events: none;
+    }
+    .joy-hint {
+      position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+      font-size: 0.68rem; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap;
+    }
+
+    /* Control de Altura del Visor (Derecha) */
+    #height-panel {
+      position: absolute; bottom: 26px; right: 18px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); border-radius: 16px; padding: 10px 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      pointer-events: auto; width: 92px;
+    }
+    #height-panel span { font-size: 0.7rem; color: #d1d5db; text-align: center; }
+    #height-readout { font-size: 0.85rem; font-weight: 700; color: var(--game); }
+    .h-btn {
+      width: 100%; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .h-btn:active { background: var(--game); color: #111; }
+    .h-exit {
+      width: 100%; padding: 6px 0; border-radius: 8px; border: none;
+      background: #ef4444; color: #fff; font-weight: 700; font-size: 0.72rem; cursor: pointer; margin-top: 2px;
+    }
+
+    /* Panel de herramientas estándar */
     .hud {
       position: absolute; bottom: 84px; left: 14px; right: 14px; z-index: 12;
-      max-width: 480px; margin: 0 auto;
+      max-width: 490px; margin: 0 auto;
       background: var(--glass); border: 1px solid var(--border);
       backdrop-filter: blur(14px); border-radius: 16px; padding: 11px 13px;
       display: flex; flex-direction: column; gap: 9px;
-      pointer-events: auto;
+      pointer-events: auto; transition: opacity 0.25s, transform 0.25s;
     }
+    .hud.hidden-in-game { opacity: 0; pointer-events: none; transform: translateY(20px); }
+
     .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.78rem; flex-wrap: wrap; }
     .hud-row label { color: #d1d5db; white-space: nowrap; }
     input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 110px; }
@@ -103,6 +169,7 @@
     .chip.locked { background: var(--locked); color: #052e16; border-color: var(--locked); font-weight: 700; }
     .chip.teleport { background: var(--info); color: #082f49; border-color: var(--info); font-weight: 700; }
     .chip.bim-active { background: var(--bim); color: #fff; border-color: var(--bim); font-weight: 700; }
+    .chip.game-btn { background: var(--game); color: #111; border-color: var(--game); font-weight: 700; }
 
     /* Botón nativo de Realidad Aumentada */
     .ar-btn {
@@ -111,6 +178,7 @@
       padding: 13px 26px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 12; white-space: nowrap;
     }
+    .ar-btn.hidden-in-game { display: none; }
 
     /* Hotspots / Pines técnicos */
     .hotspot {
@@ -136,6 +204,8 @@
   </style>
 </head>
 <body>
+  <div id="crosshair"></div>
+
   <model-viewer
     id="visor"
     ar
@@ -143,12 +213,15 @@
     ar-placement="floor"
     ar-scale="auto"
     camera-controls
-    min-camera-orbit="auto auto 0.01m"
+    min-camera-orbit="auto 15deg 0.01m"
+    max-camera-orbit="auto 150deg auto"
     min-field-of-view="20deg"
     max-field-of-view="95deg"
     touch-action="pan-y"
-    shadow-intensity="1"
-    exposure="1"
+    shadow-intensity="1.2"
+    shadow-softness="0.7"
+    exposure="1.1"
+    tone-mapping="aces"
     environment-image="neutral"
   >
     <div id="ar-lock-shield"></div>
@@ -172,21 +245,45 @@
       <div id="bim-body" class="bim-grid"></div>
     </div>
 
-    <div class="hud">
+    <!-- Controles de Videojuego (Joystick + Altura) -->
+    <div id="game-controls">
+      <div id="joystick-zone">
+        <div id="joystick-knob"></div>
+        <div class="joy-hint">Mover (o WASD)</div>
+      </div>
+
+      <div id="height-panel">
+        <span>Altura Visor</span>
+        <div id="height-readout">1.60 m</div>
+        <button class="h-btn" onclick="ajustarAltura(0.25)">▲ +25cm</button>
+        <button class="h-btn" onclick="ajustarAltura(-0.25)">▼ -25cm</button>
+        <button class="h-exit" onclick="toggleModoJuego()">Salir Juego</button>
+      </div>
+    </div>
+
+    <!-- HUD Principal -->
+    <div class="hud" id="main-hud">
       <div class="chips" id="disciplinas-bar"></div>
 
       <div class="chips" id="camaras-bar">
         <span class="chips-label">Vistas:</span>
       </div>
 
+      <!-- Slider de Altura rápida del visor / referencia -->
+      <div class="hud-row">
+        <label for="slider-altura">Altura (Y): <span id="altura-val">1.60 m</span></label>
+        <input id="slider-altura" type="range" min="-2.0" max="8.0" step="0.1" value="1.6" />
+      </div>
+
+      <!-- Slider Rayos X -->
       <div class="hud-row">
         <label for="opacidad">Rayos X: <span id="opacidad-val">100%</span></label>
         <input id="opacidad" type="range" min="10" max="100" value="100" />
       </div>
 
       <div class="hud-row">
+        <button class="chip game-btn" id="btn-juego" onclick="toggleModoJuego()">🎮 Modo Juego</button>
         <button class="chip" id="btn-bim" onclick="toggleModoBim()">ℹ️ Info BIM</button>
-        <button class="chip" id="btn-entrar" onclick="toggleModoEntrar()">🚪 Entrar</button>
         <button class="chip" id="btn-escala" onclick="toggleEscala()">Escala: Libre</button>
         <button class="chip" id="btn-bloqueo" onclick="toggleBloqueo()">🔓 Fijar AR</button>
         <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas</button>
@@ -195,31 +292,47 @@
       <div id="layers-panel" class="layers-panel"></div>
     </div>
 
-    <button slot="ar-button" class="ar-btn">Escanear Piso y Ver en AR</button>
+    <button slot="ar-button" class="ar-btn" id="ar-btn">Escanear Piso y Ver en AR</button>
   </model-viewer>
 
   <script>
     const visor = document.getElementById('visor');
+    const mainHud = document.getElementById('main-hud');
+    const arBtn = document.getElementById('ar-btn');
+    const gameControls = document.getElementById('game-controls');
     const sliderOpacidad = document.getElementById('opacidad');
     const opacidadVal = document.getElementById('opacidad-val');
+    const sliderAltura = document.getElementById('slider-altura');
+    const alturaVal = document.getElementById('altura-val');
+    const heightReadout = document.getElementById('height-readout');
     const layersPanel = document.getElementById('layers-panel');
     const lockShield = document.getElementById('ar-lock-shield');
     const btnBloqueo = document.getElementById('btn-bloqueo');
     const btnEscala = document.getElementById('btn-escala');
-    const btnEntrar = document.getElementById('btn-entrar');
     const btnBim = document.getElementById('btn-bim');
     const arGuide = document.getElementById('ar-guide');
     const bimCard = document.getElementById('bim-card');
     const bimTitulo = document.getElementById('bim-titulo');
     const bimBody = document.getElementById('bim-body');
 
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
     let escalaFija = false;
     let posicionBloqueada = false;
-    let modoEntrar = false;
+    let modoJuego = false;
     let modoBim = false;
     let guideTimer = null;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    // Estado del jugador en Modo Videojuego
+    let playerPos = { x: 0, y: 1.60, z: 0 };
+    let joyVec = { x: 0, y: 0 }; // x: derecha/izquierda, y: adelante/atrás
+    let keysPressed = {};
+    let joyActive = false;
+    let joyPointerId = null;
 
     function mostrarGuia(texto, duracionMs = 0) {
       clearTimeout(guideTimer);
@@ -300,23 +413,155 @@
       visor.cameraTarget = target;
       visor.cameraOrbit = orbit;
       visor.fieldOfView = fov;
-      if (modoEntrar) toggleModoEntrar();
     }
 
-    function toggleModoEntrar() {
+    // --- MODO VIDEOJUEGO (Joystick + Altura + Cielo) ---
+    function toggleModoJuego() {
       if (modoBim) toggleModoBim();
-      modoEntrar = !modoEntrar;
-      btnEntrar.classList.toggle('teleport', modoEntrar);
-      btnEntrar.textContent = modoEntrar ? '📍 Toca piso...' : '🚪 Entrar';
-      if (modoEntrar) {
-        mostrarGuia('Toca cualquier punto del modelo para entrar y girar 360°.');
+      modoJuego = !modoJuego;
+
+      document.body.classList.toggle('game-look', modoJuego);
+      gameControls.classList.toggle('active', modoJuego);
+      mainHud.classList.toggle('hidden-in-game', modoJuego);
+      arBtn.classList.toggle('hidden-in-game', modoJuego);
+
+      if (modoJuego) {
+        const currentTarget = visor.getCameraTarget();
+        playerPos.x = currentTarget.x || 0;
+        playerPos.z = currentTarget.z || 0;
+        playerPos.y = parseFloat(sliderAltura.value) || 1.60;
+
+        visor.setAttribute('min-camera-orbit', 'auto 35deg 0.05m');
+        visor.setAttribute('max-camera-orbit', 'auto 145deg 0.05m');
+        visor.cameraOrbit = '0deg 90deg 0.05m';
+        visor.fieldOfView = '78deg';
+        aplicarPosicionJugador();
+        actualizarLecturasAltura();
+        mostrarGuia('🎮 Modo Juego: usa el joystick (o WASD) para caminar y arrastra la pantalla para mirar.', 4500);
       } else {
+        joyVec = { x: 0, y: 0 };
+        visor.setAttribute('min-camera-orbit', 'auto 15deg 0.01m');
+        visor.setAttribute('max-camera-orbit', 'auto 150deg auto');
+        visor.cameraTarget = 'auto';
+        visor.cameraOrbit = '45deg 75deg auto';
+        visor.fieldOfView = '45deg';
         arGuide.classList.remove('visible');
       }
     }
 
+    function aplicarPosicionJugador() {
+      visor.cameraTarget = `${playerPos.x.toFixed(3)}m ${playerPos.y.toFixed(3)}m ${playerPos.z.toFixed(3)}m`;
+    }
+
+    function actualizarLecturasAltura() {
+      const txt = `${playerPos.y.toFixed(2)} m`;
+      alturaVal.textContent = txt;
+      heightReadout.textContent = txt;
+      sliderAltura.value = playerPos.y.toFixed(1);
+    }
+
+    function ajustarAltura(delta) {
+      playerPos.y = Math.max(-2.0, Math.min(8.0, playerPos.y + delta));
+      actualizarLecturasAltura();
+      aplicarPosicionJugador();
+    }
+
+    // Slider de altura en el HUD principal
+    sliderAltura.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      playerPos.y = val;
+      actualizarLecturasAltura();
+      const t = visor.getCameraTarget();
+      visor.cameraTarget = `${(t.x || 0).toFixed(2)}m ${val.toFixed(2)}m ${(t.z || 0).toFixed(2)}m`;
+    });
+
+    // Eventos del Joystick Virtual
+    function actualizarJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width / 2 - 22;
+
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxR;      // -1 izq, +1 der
+      joyVec.y = -(dy / maxR);   // +1 adelante, -1 atrás
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      joyActive = true;
+      joyPointerId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      actualizarJoystick(e.clientX, e.clientY);
+    });
+
+    joyZone.addEventListener('pointermove', (e) => {
+      if (!joyActive || e.pointerId !== joyPointerId) return;
+      e.stopPropagation();
+      actualizarJoystick(e.clientX, e.clientY);
+    });
+
+    function soltarJoystick(e) {
+      if (!joyActive || e.pointerId !== joyPointerId) return;
+      joyActive = false;
+      joyPointerId = null;
+      joyVec = { x: 0, y: 0 };
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    }
+    joyZone.addEventListener('pointerup', soltarJoystick);
+    joyZone.addEventListener('pointercancel', soltarJoystick);
+
+    // Teclado WASD / Flechas para PC
+    window.addEventListener('keydown', (e) => { keysPressed[e.key.toLowerCase()] = true; });
+    window.addEventListener('keyup', (e) => { keysPressed[e.key.toLowerCase()] = false; });
+
+    // Bucle de movimiento fluido (60 fps)
+    let lastTime = performance.now();
+    function loopJuego(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (modoJuego) {
+        let forward = joyVec.y;
+        let strafe = joyVec.x;
+
+        if (keysPressed['w'] || keysPressed['arrowup']) forward += 1;
+        if (keysPressed['s'] || keysPressed['arrowdown']) forward -= 1;
+        if (keysPressed['d'] || keysPressed['arrowright']) strafe += 1;
+        if (keysPressed['a'] || keysPressed['arrowleft']) strafe -= 1;
+
+        if (Math.abs(forward) > 0.05 || Math.abs(strafe) > 0.05) {
+          const speed = 2.6; // metros por segundo
+          const orbit = visor.getCameraOrbit();
+          const theta = orbit.theta; // dirección horizontal de la cámara
+
+          // Vector "hacia adelante" mirando desde la cámara hacia el target
+          const fwdX = -Math.sin(theta);
+          const fwdZ = -Math.cos(theta);
+          // Vector "hacia la derecha"
+          const rightX = Math.cos(theta);
+          const rightZ = -Math.sin(theta);
+
+          playerPos.x += (fwdX * forward + rightX * strafe) * speed * dt;
+          playerPos.z += (fwdZ * forward + rightZ * strafe) * speed * dt;
+          aplicarPosicionJugador();
+        }
+      }
+      requestAnimationFrame(loopJuego);
+    }
+    requestAnimationFrame(loopJuego);
+
+    // --- INSPECTOR BIM ---
     function toggleModoBim() {
-      if (modoEntrar) toggleModoEntrar();
       modoBim = !modoBim;
       btnBim.classList.toggle('bim-active', modoBim);
       btnBim.textContent = modoBim ? 'ℹ️ Toca un muro...' : 'ℹ️ Info BIM';
@@ -328,47 +573,39 @@
       }
     }
 
-    function cerrarFichaBim() {
-      bimCard.classList.remove('open');
+    function cerrarFichaBim() { bimCard.classList.remove('open'); }
+
+    function obtenerMeshEnPunto(clientX, clientY) {
+      try {
+        const syms = Object.getOwnPropertySymbols(visor);
+        const sceneSym = syms.find(s => s.description === 'scene');
+        const scene = sceneSym ? visor[sceneSym] : null;
+        if (scene && typeof scene.hitFromPoint === 'function') {
+          const rect = visor.getBoundingClientRect();
+          const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+          const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+          const hit = scene.hitFromPoint(ndcX, ndcY);
+          if (hit && hit.object) return hit.object;
+        }
+      } catch (e) {}
+      return null;
     }
 
-    // Extrae datos BIM del mesh tocado (compatible con Leia "Export Prop")
     function inspeccionarElementoBim(clientX, clientY) {
       const mat = visor.materialFromPoint(clientX, clientY);
       const hitPos = visor.positionAndNormalFromPoint(clientX, clientY);
-
       if (!mat && !hitPos) {
         mostrarGuia('Toca directamente sobre un muro, columna o elemento del modelo.', 2500);
         return;
       }
 
-      let meshInfo = null;
-      try {
-        // Acceso seguro a la escena interna de model-viewer para leer userData (extras glTF de Leia)
-        const syms = Object.getOwnPropertySymbols(visor);
-        const sceneSym = syms.find(s => s.description === 'scene');
-        const scene = sceneSym ? visor[sceneSym] : null;
-        if (scene && typeof scene.positionAndNormalFromPoint === 'function') {
-          const rect = visor.getBoundingClientRect();
-          const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
-          const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
-          const hit = scene.hitFromPoint ? scene.hitFromPoint(ndcX, ndcY) : null;
-          if (hit && hit.object) {
-            meshInfo = hit.object;
-          }
-        }
-      } catch (e) {
-        // Fallback silencioso a materialFromPoint
-      }
-
-      // Recolectar propiedades de userData (del mesh o su nodo padre en Revit)
+      const meshInfo = obtenerMeshEnPunto(clientX, clientY);
       const props = {};
       let nombreElemento = '';
 
       if (meshInfo) {
         nombreElemento = meshInfo.name || meshInfo.parent?.name || '';
-        const fuentes = [meshInfo.parent?.userData, meshInfo.userData];
-        fuentes.forEach(src => {
+        [meshInfo.parent?.userData, meshInfo.userData].forEach(src => {
           if (src && typeof src === 'object') {
             Object.entries(src).forEach(([k, v]) => {
               if (v !== null && v !== undefined && v !== '' && typeof v !== 'object') {
@@ -391,15 +628,10 @@
       const filas = [];
       if (nombreElemento) filas.push(['Elemento', nombreElemento]);
       if (mat?.name) filas.push(['Material / Capa', mat.name]);
-      if (hitPos?.position) {
-        const y = hitPos.position.y.toFixed(2);
-        filas.push(['Nivel aprox. (Y)', `${y} m`]);
-      }
+      if (hitPos?.position) filas.push(['Nivel aprox. (Y)', `${hitPos.position.y.toFixed(2)} m`]);
 
       Object.entries(props).forEach(([k, v]) => {
-        if (!['gltfExtensions', 'name'].includes(k)) {
-          filas.push([k, String(v)]);
-        }
+        if (!['gltfExtensions', 'name'].includes(k)) filas.push([k, String(v)]);
       });
 
       filas.forEach(([k, v]) => {
@@ -412,35 +644,20 @@
       if (Object.keys(props).length === 0) {
         const nota = document.createElement('div');
         nota.className = 'bim-note';
-        nota.textContent = 'Tip: Para ver Tipo de Muro, Familia e ID de Revit aquí, activa "Export Prop" en Leia al exportar tu .glb.';
+        nota.textContent = 'Tip: Activa "Export Prop" en Leia al exportar tu .glb para ver Tipo de Muro, Familia e ID de Revit.';
         bimBody.appendChild(nota);
       }
-
       bimCard.classList.add('open');
     }
 
+    visor.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
     visor.addEventListener('click', (event) => {
-      if (modoBim) {
-        inspeccionarElementoBim(event.clientX, event.clientY);
-        return;
-      }
-      if (!modoEntrar) return;
-      const hit = visor.positionAndNormalFromPoint(event.clientX, event.clientY);
-      if (!hit) {
-        mostrarGuia('Toca directamente sobre el modelo para entrar.', 2500);
-        return;
-      }
-      const x = hit.position.x.toFixed(2);
-      const y = (hit.position.y + 1.55).toFixed(2);
-      const z = hit.position.z.toFixed(2);
-      const targetStr = `${x}m ${y}m ${z}m`;
-
-      visor.cameraTarget = targetStr;
-      visor.cameraOrbit = '0deg 90deg 0.05m';
-      visor.fieldOfView = '80deg';
-
-      toggleModoEntrar();
-      mostrarGuia(`Adentro (gira 360°). Coord: "${targetStr}"`, 6000);
+      const dist = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+      if (dist > 8) return;
+      if (modoBim) inspeccionarElementoBim(event.clientX, event.clientY);
     });
 
     visor.addEventListener('ar-status', (event) => {
