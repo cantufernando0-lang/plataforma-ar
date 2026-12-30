@@ -149,10 +149,11 @@
     .chip.mep-tag { border-color: rgba(14, 165, 233, 0.7); }
 
     .layers-panel {
-      display: none; max-height: 100px; overflow-y: auto; border-top: 1px solid var(--border);
+      display: none; max-height: 112px; overflow-y: auto; border-top: 1px solid var(--border);
       padding-top: 7px; flex-wrap: wrap; gap: 5px;
     }
     .layers-panel.open { display: flex; }
+    .layers-hint { width: 100%; font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; }
 
     /* Botón Principal AR */
     .ar-btn {
@@ -300,7 +301,6 @@
     const arBtn = document.getElementById('ar-btn');
     const gameControls = document.getElementById('game-controls');
     const sliderOpacidad = document.getElementById('opacidad');
-    const opacidadVal = document.getElementById('opacidad-val');
     const opacidadLabel = document.getElementById('opacidad-label');
     const sliderAltura = document.getElementById('slider-altura');
     const alturaVal = document.getElementById('altura-val');
@@ -321,7 +321,7 @@
 
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
-    let soloArqTransparente = false; // Cuando es true, solo la arquitectura se vuelve transparente y las tuberías quedan 100% sólidas
+    let soloArqTransparente = false;
     let escalaFija = false;
     let posicionBloqueada = false;
     let modoJuego = false;
@@ -335,10 +335,22 @@
     let joyActive = false;
     let joyPointerId = null;
 
-    // Detecta si un material pertenece a instalaciones hidrosanitarias / MEP
-    function esMaterialMep(nombre) {
+    // Detecta si un material es Hidrosanitario / MEP por NOMBRE o por COLOR de sistema (azul, rojo, verde, amarillo, cyan)
+    function esMaterialMep(nombre, colorFactor) {
       const n = (nombre || '').toLowerCase();
-      return /(pvc|cpvc|ppr|tubo|tuber[ií]a|pipe|cobre|copper|hidr[aá]ul|sanitar|pluvial|agua|water|drenaje|drain|desag[uü]e|v[aá]lvula|valve|bomba|cisterna|tinaco|calentador|fr[ií]a|caliente|ventila|gas|mep|conexi[oó]n|fitting|codo|tee|inodoro|lavabo|tarja|regadera|coladera|azul|rojo|verde|naranja|amarillo|cyan|blue|red|green|orange|yellow)/.test(n);
+      const porNombre = /(pvc|cpvc|ppr|tuboplus|rotoplas|polipropileno|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|hidr[aá]ul|sanitar|pluvial|agua|water|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|bomba|cisterna|tinaco|calentador|fr[ií]a|caliente|cold|hot|ventila|gas|mep|conexi[oó]n|fitting|codo|tee|inodoro|lavabo|tarja|regadera|coladera|azul|rojo|verde|naranja|amarillo|cyan|blue|red|green|orange|yellow|af|ac)/.test(n);
+      if (porNombre) return true;
+
+      // Detección por color puro de sistema en Revit (cuando el material viene con nombre genérico)
+      if (Array.isArray(colorFactor) && colorFactor.length >= 3) {
+        const [r, g, b] = colorFactor;
+        const esAzulOCyan = (b > 0.35 && b > r + 0.14) || (g > 0.40 && b > 0.40 && r < 0.28);
+        const esRojoVivo = (r > 0.50 && g < 0.22 && b < 0.22);
+        const esVerdeVivo = (g > 0.35 && g > r + 0.12 && g > b + 0.12);
+        const esAmarilloVivo = (r > 0.55 && g > 0.50 && b < 0.22);
+        if (esAzulOCyan || esRojoVivo || esVerdeVivo || esAmarilloVivo) return true;
+      }
+      return false;
     }
 
     function mostrarGuia(texto, duracionMs = 0) {
@@ -363,7 +375,7 @@
         opacidadGlobal = 0.18;
         sliderOpacidad.value = 18;
         opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">18%</span>';
-        mostrarGuia('Arquitectura en transparencia (18%). Las tuberías MEP permanecen 100% sólidas.', 4000);
+        mostrarGuia('Arquitectura en transparencia (18%). Tuberías de agua fría, caliente y sanitario al 100%.', 4000);
       } else {
         opacidadGlobal = 1.0;
         sliderOpacidad.value = 100;
@@ -387,7 +399,6 @@
       document.getElementById('p-nombre').textContent = proyecto.nombre;
       document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
 
-      // Si entramos directo al proyecto Hidrosanitario, activar transparencia de arquitectura automáticamente
       if ((proyecto.id || '').toLowerCase().includes('hidrosanitario')) {
         soloArqTransparente = true;
         opacidadGlobal = 0.18;
@@ -408,7 +419,6 @@
             btn.classList.add('active');
             visor.src = d.archivo;
             cerrarFichaBim();
-            // Activar transparencia automática si cambia a Hidrosanitario, restaurar si cambia a Arquitectura
             if (d.nombre.toLowerCase().includes('hidrosanitario')) {
               activarModoVerTuberias(true);
             } else if (soloArqTransparente) {
@@ -626,7 +636,7 @@
 
     function clasificarElemento(categoria, familia, tipo) {
       const ref = `${categoria} ${familia} ${tipo}`.toLowerCase();
-      if (/(tuber[ií]a|pipe|pvc|cpvc|ppr|cobre|hidr[aá]ulic|sanitari|pluvial|desag[uü]e)/.test(ref)) {
+      if (/(tuber[ií]a|pipe|pvc|cpvc|ppr|tuboplus|cobre|hidr[aá]ulic|sanitari|pluvial|desag[uü]e|suministro|agua)/.test(ref)) {
         if (/(uni[oó]n|codo|tee|ye|reducci[oó]n|conexi[oó]n|fitting|accesorio|v[aá]lvula|valve)/.test(ref)) {
           return { etiqueta: 'Conexión / Accesorio', esMep: true };
         }
@@ -762,24 +772,55 @@
     visor.addEventListener('load', () => {
       estadoMateriales.clear();
       layersPanel.innerHTML = '';
+
+      const hint = document.createElement('div');
+      hint.className = 'layers-hint';
+      hint.textContent = 'Toque: ocultar/mostrar · Doble toque (o clic derecho): fijar 100% sólido (💧)';
+      layersPanel.appendChild(hint);
+
       const materiales = visor.model?.materials || [];
 
       materiales.forEach((mat, index) => {
         const nombre = mat.name || `Capa ${index + 1}`;
         const origColor = [...mat.pbrMetallicRoughness.baseColorFactor];
         const origAlpha = mat.getAlphaMode();
-        const esMep = esMaterialMep(nombre);
+        const esMep = esMaterialMep(nombre, origColor);
         estadoMateriales.set(mat, { origColor, origAlpha, visible: true, esMep });
 
         const chip = document.createElement('button');
-        chip.className = 'chip active' + (esMep ? ' mep-tag' : '');
-        chip.textContent = (esMep ? '💧 ' : '') + nombre;
-        chip.onclick = () => {
+        const actualizarChip = () => {
           const st = estadoMateriales.get(mat);
-          st.visible = !st.visible;
-          chip.classList.toggle('active', st.visible);
+          chip.className = 'chip' + (st.visible ? ' active' : '') + (st.esMep ? ' mep-tag' : '');
+          chip.textContent = (st.esMep ? '💧 ' : '') + nombre;
+        };
+        actualizarChip();
+
+        let lastTap = 0;
+        chip.onclick = () => {
+          const now = Date.now();
+          const st = estadoMateriales.get(mat);
+          if (now - lastTap < 320) {
+            // Doble toque: alterna entre sólido MEP y transparente Arq
+            st.esMep = !st.esMep;
+            st.visible = true;
+            mostrarGuia(st.esMep ? `💧 "${nombre}" fijado 100% sólido.` : `"${nombre}" pasó a transparencia.`, 2200);
+          } else {
+            st.visible = !st.visible;
+          }
+          lastTap = now;
+          actualizarChip();
           aplicarEstilosMateriales();
         };
+
+        chip.oncontextmenu = (e) => {
+          e.preventDefault();
+          const st = estadoMateriales.get(mat);
+          st.esMep = !st.esMep;
+          st.visible = true;
+          actualizarChip();
+          aplicarEstilosMateriales();
+        };
+
         layersPanel.appendChild(chip);
       });
 
@@ -793,7 +834,6 @@
           mat.setAlphaMode('BLEND');
           mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 0]);
         } else if (soloArqTransparente) {
-          // Modo Ver Tuberías: MEP al 100% sólido, Arquitectura en transparencia controlada por el slider
           if (st.esMep) {
             mat.setAlphaMode(st.origAlpha);
             mat.pbrMetallicRoughness.setBaseColorFactor(st.origColor);
