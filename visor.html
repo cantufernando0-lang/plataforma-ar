@@ -7,11 +7,12 @@
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --glass: rgba(18, 20, 26, 0.82);
+      --glass: rgba(18, 20, 26, 0.85);
       --border: rgba(255, 255, 255, 0.15);
       --accent: #d4a373;
       --locked: #22c55e;
       --info: #38bdf8;
+      --bim: #a855f7;
       --text: #f3f4f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -44,17 +45,44 @@
     #ar-guide {
       display: none;
       position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
-      z-index: 12; background: rgba(15, 17, 21, 0.90); border: 1px solid var(--accent);
+      z-index: 12; background: rgba(15, 17, 21, 0.92); border: 1px solid var(--accent);
       color: var(--text); padding: 8px 16px; border-radius: 999px;
       font-size: 0.76rem; text-align: center; max-width: 92%;
       backdrop-filter: blur(10px); pointer-events: none;
     }
     #ar-guide.visible { display: block; }
 
+    /* Tarjeta flotante de Ficha BIM */
+    #bim-card {
+      display: none;
+      position: absolute; top: 112px; right: 14px; z-index: 15;
+      width: min(320px, calc(100% - 28px));
+      max-height: 44vh; overflow-y: auto;
+      background: var(--glass); border: 1px solid var(--bim);
+      backdrop-filter: blur(14px); border-radius: 14px; padding: 12px 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      pointer-events: auto;
+    }
+    #bim-card.open { display: block; }
+    .bim-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px;
+    }
+    .bim-header strong { font-size: 0.88rem; color: #e9d5ff; }
+    .bim-close {
+      background: rgba(255,255,255,0.1); border: none; color: var(--text);
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8rem;
+    }
+    .bim-grid { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; }
+    .bim-row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 4px; }
+    .bim-key { color: #9ca3af; flex-shrink: 0; }
+    .bim-val { color: var(--text); font-weight: 500; text-align: right; word-break: break-word; }
+    .bim-note { font-size: 0.72rem; color: #d4a373; margin-top: 8px; line-height: 1.35; }
+
     /* Panel de herramientas */
     .hud {
       position: absolute; bottom: 84px; left: 14px; right: 14px; z-index: 12;
-      max-width: 460px; margin: 0 auto;
+      max-width: 480px; margin: 0 auto;
       background: var(--glass); border: 1px solid var(--border);
       backdrop-filter: blur(14px); border-radius: 16px; padding: 11px 13px;
       display: flex; flex-direction: column; gap: 9px;
@@ -74,6 +102,7 @@
     .chip.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
     .chip.locked { background: var(--locked); color: #052e16; border-color: var(--locked); font-weight: 700; }
     .chip.teleport { background: var(--info); color: #082f49; border-color: var(--info); font-weight: 700; }
+    .chip.bim-active { background: var(--bim); color: #fff; border-color: var(--bim); font-weight: 700; }
 
     /* Botón nativo de Realidad Aumentada */
     .ar-btn {
@@ -134,11 +163,18 @@
 
     <div id="ar-guide"></div>
 
+    <!-- Tarjeta de propiedades BIM -->
+    <div id="bim-card">
+      <div class="bim-header">
+        <strong id="bim-titulo">Ficha BIM</strong>
+        <button class="bim-close" onclick="cerrarFichaBim()">✕</button>
+      </div>
+      <div id="bim-body" class="bim-grid"></div>
+    </div>
+
     <div class="hud">
-      <!-- Barra de Disciplinas -->
       <div class="chips" id="disciplinas-bar"></div>
 
-      <!-- Barra de Cámaras Interiores -->
       <div class="chips" id="camaras-bar">
         <span class="chips-label">Vistas:</span>
       </div>
@@ -149,7 +185,8 @@
       </div>
 
       <div class="hud-row">
-        <button class="chip" id="btn-entrar" onclick="toggleModoEntrar()">🚪 Entrar (Tocar)</button>
+        <button class="chip" id="btn-bim" onclick="toggleModoBim()">ℹ️ Info BIM</button>
+        <button class="chip" id="btn-entrar" onclick="toggleModoEntrar()">🚪 Entrar</button>
         <button class="chip" id="btn-escala" onclick="toggleEscala()">Escala: Libre</button>
         <button class="chip" id="btn-bloqueo" onclick="toggleBloqueo()">🔓 Fijar AR</button>
         <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas</button>
@@ -170,13 +207,18 @@
     const btnBloqueo = document.getElementById('btn-bloqueo');
     const btnEscala = document.getElementById('btn-escala');
     const btnEntrar = document.getElementById('btn-entrar');
+    const btnBim = document.getElementById('btn-bim');
     const arGuide = document.getElementById('ar-guide');
+    const bimCard = document.getElementById('bim-card');
+    const bimTitulo = document.getElementById('bim-titulo');
+    const bimBody = document.getElementById('bim-body');
 
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
     let escalaFija = false;
     let posicionBloqueada = false;
     let modoEntrar = false;
+    let modoBim = false;
     let guideTimer = null;
 
     function mostrarGuia(texto, duracionMs = 0) {
@@ -208,7 +250,6 @@
       document.getElementById('p-nombre').textContent = proyecto.nombre;
       document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
 
-      // Disciplinas
       const barra = document.getElementById('disciplinas-bar');
       if (proyecto.disciplinas.length > 1) {
         proyecto.disciplinas.forEach((d, idx) => {
@@ -226,7 +267,6 @@
         barra.style.display = 'none';
       }
 
-      // Cámaras / Vistas Interiores
       const camBar = document.getElementById('camaras-bar');
       const camaras = proyecto.camaras || [
         { nombre: 'Exterior', target: 'auto', orbit: '45deg 75deg auto', fov: '45deg' }
@@ -245,7 +285,6 @@
 
       visor.src = proyecto.disciplinas[0].archivo;
 
-      // Hotspots
       (proyecto.hotspots || []).forEach((h, i) => {
         const btn = document.createElement('button');
         btn.className = 'hotspot';
@@ -265,18 +304,126 @@
     }
 
     function toggleModoEntrar() {
+      if (modoBim) toggleModoBim();
       modoEntrar = !modoEntrar;
       btnEntrar.classList.toggle('teleport', modoEntrar);
-      btnEntrar.textContent = modoEntrar ? '📍 Toca un espacio...' : '🚪 Entrar (Tocar)';
+      btnEntrar.textContent = modoEntrar ? '📍 Toca piso...' : '🚪 Entrar';
       if (modoEntrar) {
-        mostrarGuia('Toca cualquier punto del modelo (piso o muro) para entrar y girar 360°.');
+        mostrarGuia('Toca cualquier punto del modelo para entrar y girar 360°.');
       } else {
         arGuide.classList.remove('visible');
       }
     }
 
-    // Teletransporte al interior al tocar el modelo
+    function toggleModoBim() {
+      if (modoEntrar) toggleModoEntrar();
+      modoBim = !modoBim;
+      btnBim.classList.toggle('bim-active', modoBim);
+      btnBim.textContent = modoBim ? 'ℹ️ Toca un muro...' : 'ℹ️ Info BIM';
+      if (modoBim) {
+        mostrarGuia('Modo BIM activo: toca cualquier muro, columna o losa para ver sus datos.');
+      } else {
+        arGuide.classList.remove('visible');
+        cerrarFichaBim();
+      }
+    }
+
+    function cerrarFichaBim() {
+      bimCard.classList.remove('open');
+    }
+
+    // Extrae datos BIM del mesh tocado (compatible con Leia "Export Prop")
+    function inspeccionarElementoBim(clientX, clientY) {
+      const mat = visor.materialFromPoint(clientX, clientY);
+      const hitPos = visor.positionAndNormalFromPoint(clientX, clientY);
+
+      if (!mat && !hitPos) {
+        mostrarGuia('Toca directamente sobre un muro, columna o elemento del modelo.', 2500);
+        return;
+      }
+
+      let meshInfo = null;
+      try {
+        // Acceso seguro a la escena interna de model-viewer para leer userData (extras glTF de Leia)
+        const syms = Object.getOwnPropertySymbols(visor);
+        const sceneSym = syms.find(s => s.description === 'scene');
+        const scene = sceneSym ? visor[sceneSym] : null;
+        if (scene && typeof scene.positionAndNormalFromPoint === 'function') {
+          const rect = visor.getBoundingClientRect();
+          const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+          const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+          const hit = scene.hitFromPoint ? scene.hitFromPoint(ndcX, ndcY) : null;
+          if (hit && hit.object) {
+            meshInfo = hit.object;
+          }
+        }
+      } catch (e) {
+        // Fallback silencioso a materialFromPoint
+      }
+
+      // Recolectar propiedades de userData (del mesh o su nodo padre en Revit)
+      const props = {};
+      let nombreElemento = '';
+
+      if (meshInfo) {
+        nombreElemento = meshInfo.name || meshInfo.parent?.name || '';
+        const fuentes = [meshInfo.parent?.userData, meshInfo.userData];
+        fuentes.forEach(src => {
+          if (src && typeof src === 'object') {
+            Object.entries(src).forEach(([k, v]) => {
+              if (v !== null && v !== undefined && v !== '' && typeof v !== 'object') {
+                props[k] = v;
+              } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+                Object.entries(v).forEach(([sk, sv]) => {
+                  if (sv !== null && sv !== undefined && sv !== '' && typeof sv !== 'object') {
+                    props[sk] = sv;
+                  }
+                });
+              }
+            });
+          }
+        });
+      }
+
+      bimTitulo.textContent = props.Type || props.Tipo || props.Family || nombreElemento || 'Elemento BIM';
+      bimBody.innerHTML = '';
+
+      const filas = [];
+      if (nombreElemento) filas.push(['Elemento', nombreElemento]);
+      if (mat?.name) filas.push(['Material / Capa', mat.name]);
+      if (hitPos?.position) {
+        const y = hitPos.position.y.toFixed(2);
+        filas.push(['Nivel aprox. (Y)', `${y} m`]);
+      }
+
+      Object.entries(props).forEach(([k, v]) => {
+        if (!['gltfExtensions', 'name'].includes(k)) {
+          filas.push([k, String(v)]);
+        }
+      });
+
+      filas.forEach(([k, v]) => {
+        const row = document.createElement('div');
+        row.className = 'bim-row';
+        row.innerHTML = `<span class="bim-key">${k}</span><span class="bim-val">${v}</span>`;
+        bimBody.appendChild(row);
+      });
+
+      if (Object.keys(props).length === 0) {
+        const nota = document.createElement('div');
+        nota.className = 'bim-note';
+        nota.textContent = 'Tip: Para ver Tipo de Muro, Familia e ID de Revit aquí, activa "Export Prop" en Leia al exportar tu .glb.';
+        bimBody.appendChild(nota);
+      }
+
+      bimCard.classList.add('open');
+    }
+
     visor.addEventListener('click', (event) => {
+      if (modoBim) {
+        inspeccionarElementoBim(event.clientX, event.clientY);
+        return;
+      }
       if (!modoEntrar) return;
       const hit = visor.positionAndNormalFromPoint(event.clientX, event.clientY);
       if (!hit) {
@@ -284,7 +431,7 @@
         return;
       }
       const x = hit.position.x.toFixed(2);
-      const y = (hit.position.y + 1.55).toFixed(2); // Altura de ojos (~1.55 m)
+      const y = (hit.position.y + 1.55).toFixed(2);
       const z = hit.position.z.toFixed(2);
       const targetStr = `${x}m ${y}m ${z}m`;
 
