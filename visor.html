@@ -14,6 +14,7 @@
       --locked: #22c55e;
       --bim: #a855f7;
       --mep: #0ea5e9;
+      --elec: #f97316;
       --game: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -90,6 +91,9 @@
     .bim-cat-badge.mep {
       background: rgba(14, 165, 233, 0.22); color: #bae6fd; border-color: rgba(14, 165, 233, 0.55);
     }
+    .bim-cat-badge.elec {
+      background: rgba(249, 115, 22, 0.22); color: #fed7aa; border-color: rgba(249, 115, 22, 0.6);
+    }
     .bim-header strong { display: block; font-size: 0.92rem; color: #fff; line-height: 1.25; }
     .bim-close {
       background: rgba(255,255,255,0.1); border: none; color: #fff;
@@ -108,9 +112,14 @@
       background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(14, 165, 233, 0.4);
       border-radius: 8px; padding: 6px 8px; margin-bottom: 2px;
     }
+    .bim-row.elec-highlight {
+      background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.45);
+      border-radius: 8px; padding: 6px 8px; margin-bottom: 2px;
+    }
     .bim-key { color: var(--muted); flex-shrink: 0; }
     .bim-row.highlight .bim-key { color: var(--accent); font-weight: 600; }
     .bim-row.mep-highlight .bim-key { color: #7dd3fc; font-weight: 600; }
+    .bim-row.elec-highlight .bim-key { color: #fdba74; font-weight: 600; }
     .bim-val { color: #fff; font-weight: 600; text-align: right; word-break: break-word; }
     .bim-section-label {
       font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em;
@@ -145,8 +154,10 @@
     .chip.locked { background: var(--locked); color: #052e16; border-color: var(--locked); font-weight: 700; }
     .chip.bim-active { background: var(--bim); color: #fff; border-color: var(--bim); font-weight: 700; }
     .chip.mep-active { background: var(--mep); color: #082f49; border-color: var(--mep); font-weight: 700; }
+    .chip.elec-active { background: var(--elec); color: #111; border-color: var(--elec); font-weight: 700; }
     .chip.game-btn { background: var(--game); color: #111; border-color: var(--game); font-weight: 700; }
     .chip.mep-tag { border-color: rgba(14, 165, 233, 0.7); }
+    .chip.elec-tag { border-color: rgba(249, 115, 22, 0.75); }
 
     .mep-legend {
       display: none; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -155,6 +166,7 @@
       border-radius: 10px; padding: 4px 10px;
     }
     .mep-legend.visible { display: flex; }
+    .mep-legend.elec { border-color: rgba(249, 115, 22, 0.45); }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
     .legend-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
@@ -324,7 +336,7 @@
       </div>
 
       <div class="mep-color-bar" id="mep-color-bar">
-        <span class="chips-label">Color tubos:</span>
+        <span class="chips-label" id="mep-color-label">Color tubos:</span>
         <button class="swatch-btn active" data-color="cian" style="background:#00b4ff;" onclick="cambiarColorTubos('cian')" title="Cian brillante (por defecto)"></button>
         <button class="swatch-btn" data-color="fria" style="background:#2563eb;" onclick="cambiarColorTubos('fria')" title="Azul intenso"></button>
         <button class="swatch-btn" data-color="caliente" style="background:#ef4444;" onclick="cambiarColorTubos('caliente')" title="Rojo"></button>
@@ -378,18 +390,36 @@
     const btnMepXray = document.getElementById('btn-mep-xray');
     const mepLegend = document.getElementById('mep-legend');
     const mepColorBar = document.getElementById('mep-color-bar');
+    const mepColorLabel = document.getElementById('mep-color-label');
     const arGuide = document.getElementById('ar-guide');
 
-    const COLOR_ORDER = [null, 'cian', 'fria', 'caliente', 'sanitario', 'gas', 'naranja', 'magenta'];
+    const COLOR_ORDER = [null, 'naranja', 'cian', 'fria', 'caliente', 'sanitario', 'gas', 'magenta'];
     const COLOR_PRESETS = {
-      cian:      { label: 'Cian brillante', rgba: [0.02, 0.68, 1.00, 1.0], emissive: [0.02, 0.28, 0.48], dot: '#00b4ff', icon: 'T' },
-      fria:      { label: 'Azul Agua Fría', rgba: [0.08, 0.42, 0.98, 1.0], emissive: [0.03, 0.18, 0.45], dot: '#2563eb', icon: 'AF' },
-      caliente:  { label: 'Rojo Agua Cal.', rgba: [0.96, 0.15, 0.15, 1.0], emissive: [0.42, 0.04, 0.04], dot: '#ef4444', icon: 'AC' },
-      sanitario: { label: 'Verde Sanitario', rgba: [0.10, 0.82, 0.34, 1.0], emissive: [0.03, 0.30, 0.10], dot: '#22c55e', icon: 'S' },
-      gas:       { label: 'Amarillo Gas',   rgba: [0.99, 0.82, 0.08, 1.0], emissive: [0.34, 0.26, 0.02], dot: '#facc15', icon: 'G' },
-      naranja:   { label: 'Naranja',        rgba: [0.99, 0.45, 0.06, 1.0], emissive: [0.38, 0.14, 0.02], dot: '#f97316', icon: 'N' },
-      magenta:   { label: 'Magenta',        rgba: [0.95, 0.22, 0.62, 1.0], emissive: [0.36, 0.05, 0.22], dot: '#ec4899', icon: 'M' }
+      cian:      { label: 'Cian brillante',  rgba: [0.02, 0.68, 1.00, 1.0], emissive: [0.02, 0.28, 0.48], dot: '#00b4ff', icon: 'T' },
+      fria:      { label: 'Azul',            rgba: [0.08, 0.42, 0.98, 1.0], emissive: [0.03, 0.18, 0.45], dot: '#2563eb', icon: 'AF' },
+      caliente:  { label: 'Rojo',            rgba: [0.96, 0.15, 0.15, 1.0], emissive: [0.42, 0.04, 0.04], dot: '#ef4444', icon: 'AC' },
+      sanitario: { label: 'Verde',           rgba: [0.10, 0.82, 0.34, 1.0], emissive: [0.03, 0.30, 0.10], dot: '#22c55e', icon: 'S' },
+      gas:       { label: 'Amarillo',        rgba: [0.99, 0.82, 0.08, 1.0], emissive: [0.34, 0.26, 0.02], dot: '#facc15', icon: 'IL' },
+      naranja:   { label: 'Naranja Conduit', rgba: [0.99, 0.45, 0.06, 1.0], emissive: [0.38, 0.14, 0.02], dot: '#f97316', icon: 'C' },
+      magenta:   { label: 'Magenta',         rgba: [0.95, 0.22, 0.62, 1.0], emissive: [0.36, 0.05, 0.22], dot: '#ec4899', icon: 'M' }
     };
+
+    const LEGEND_HIDRO_HTML = `
+      <span class="legend-item"><span class="legend-swatch" style="background:#00b4ff;"></span>PVC / Suministro</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>AC</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#2563eb;"></span>AF</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>Sanitario</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#facc15;"></span>Gas</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ec4899;"></span>Vent.</span>
+    `;
+    const LEGEND_ELEC_HTML = `
+      <span class="legend-item"><span class="legend-swatch" style="background:#f97316;"></span>Poliflex / Conduit</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#facc15;"></span>Iluminación</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>Contactos / Fuerza</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#2563eb;"></span>Tableros / Datos</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>Tierra</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ec4899;"></span>Apagadores</span>
+    `;
     const bimCard = document.getElementById('bim-card');
     const bimCat = document.getElementById('bim-cat');
     const bimTitulo = document.getElementById('bim-titulo');
@@ -400,7 +430,9 @@
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
     let soloArqTransparente = false;
-    let colorTubosActual = 'cian'; // Color por defecto para tuberías grises/PVC (ej. Cloruro de polivinilo - Rígido)
+    let disciplinaMepActual = 'hidrosanitario'; // 'hidrosanitario' | 'electrico' | 'general'
+    let colorTubosActual = 'cian';       // Color por defecto para tuberías grises/PVC en Hidrosanitario
+    let colorConduitActual = 'naranja';  // Color por defecto para canalizaciones grises/PVC en Eléctrico
     let escalaFija = false;
     let posicionBloqueada = false;
     let modoJuego = false;
@@ -414,48 +446,86 @@
     let joyActive = false;
     let joyPointerId = null;
 
-    // Detecta si un material es Hidrosanitario / MEP excluyendo primero arquitectura, ventanas y áreas verdes
+    function normalizarTexto(txt) {
+      return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function obtenerModoDisciplina(idONombre) {
+      const n = normalizarTexto(idONombre);
+      if (n.includes('electric')) return 'electrico';
+      if (n.includes('hidrosanitari')) return 'hidrosanitario';
+      return 'general';
+    }
+
+    function obtenerColorActivo() {
+      return disciplinaMepActual === 'electrico' ? colorConduitActual : colorTubosActual;
+    }
+
+    // Detecta si un material pertenece a Hidrosanitario o Eléctrico, excluyendo arquitectura, ventanas y áreas verdes
     function esMaterialMep(nombre, colorFactor) {
       const n = (nombre || '').toLowerCase();
 
-      // 1. Excluir siempre elementos arquitectónicos, ventanas, madera y áreas verdes
-      const esArqOVerde = /(pasto|c[eé]sped|grass|jard[ií]n|garden|[aá]rea verde|zona verde|planta|vegeta|[aá]rbol|tree|tierra|terreno|site|topograf|banqueta|acera|calle|asfalto|estacionamiento|parking|guarnici[oó]n|pretil|ventana|window|marco|frame|cancel|puerta|door|madera|wood|parota|cedro|roble|nogal|muro|wall|losa|piso|floor|techo|plaf[oó]n|concreto|concrete|chukum|travertino|porcelanato|cer[aá]mic|azulejo|yeso|estuco|pasta|m[aá]rmol|granito|vidrio|cristal|glass|escalera|stair|barandal|p[eé]rgola|aluminio)/.test(n);
+      // 1. Coincidencia eléctrica inequívoca (prioritaria para no ocultar p.ej. "Luminaria Plafón" o "Conduit Aluminio")
+      const esElectricoExplicito = /(poliflex|conduit|\bemt\b|condulet|chalupa|charola|portacable|luminaria|l[aá]mpara|lamp|foco|spot|arbotante|dicroic|\bled\b|apagador|tomacorriente|contacto|receptacle|outlet|interruptor|switch|dimmer|tablero|panelboard|load[\s_-]*center|centro[\s_-]*de[\s_-]*carga|breaker|pastilla|termomagn[eé]t|disyuntor|mufa|medidor|acometida|subpanel|cableado|cable|wire|alambre|tierra[\s_-]*f[ií]sica|puesta[\s_-]*a[\s_-]*tierra|copperweld|circuito|circuit|el[eé]ctric|electric|voltaje|voltage|voz[\s_-]*y[\s_-]*datos|rj45|utp|coaxial|canalizaci[oó]n)/.test(n);
+      if (esElectricoExplicito) return true;
+
+      // 2. Excluir elementos arquitectónicos, ventanas, madera y áreas verdes
+      const esArqOVerde = /(pasto|c[eé]sped|grass|jard[ií]n|garden|[aá]rea verde|zona verde|planta|vegeta|[aá]rbol|tree|tierra|terreno|site|topograf|banqueta|acera|calle|asfalto|estacionamiento|parking|guarnici[oó]n|pretil|ventana|window|marco|frame|cancel|puerta|door|madera|wood|parota|cedro|roble|nogal|muro|wall|losa|piso|floor|techo|plaf[oó]n|concreto|concrete|chukum|travertino|porcelanato|cer[aá]mic|azulejo|yeso|estuco|pasta|m[aá]rmol|granito|terracota|teja|ladrillo|barro|vidrio|cristal|glass|escalera|stair|barandal|p[eé]rgola|aluminio)/.test(n);
       if (esArqOVerde) return false;
 
-      // 2. Materiales y sistemas MEP por nombre exacto
+      // 3. Materiales y sistemas MEP / tubería por nombre
       const porNombre = /(cloruro|polivinilo|polyvinyl|chloride|pvc|cpvc|upvc|ppr|tuboplus|rotoplas|polipropileno|polietileno|polyethylene|pead|hdpe|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|galvaniz|hidr[aá]ul|sanitar|pluvial|agua|water|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|bomba|cisterna|tinaco|calentador|fr[ií]a|caliente|cold|hot|ventila|gas|mep|conexi[oó]n|fitting|codo|tee|inodoro|lavabo|tarja|regadera|coladera|amarillo|yellow|cyan|\baf\b|\bac\b)/.test(n);
       if (porNombre) return true;
 
-      // 3. Detección por color puro de sistema en Revit (solo azul/cyan, rojo puro y amarillo puro; sin verde para no atrapar pasto)
+      // 4. Detección por color puro de sistema en Revit
       if (Array.isArray(colorFactor) && colorFactor.length >= 3) {
         const [r, g, b] = colorFactor;
         const esAzulOCyan = (b > 0.35 && b > r + 0.14) || (g > 0.40 && b > 0.40 && r < 0.28);
         const esRojoPuro = (r > 0.58 && g < 0.18 && b < 0.18);
         const esAmarilloPuro = (r > 0.65 && g > 0.58 && b < 0.18);
         if (esAzulOCyan || esRojoPuro || esAmarilloPuro) return true;
+
+        if (disciplinaMepActual === 'electrico') {
+          const esNaranjaPoliflex = (r > 0.72 && g > 0.24 && g < 0.56 && b < 0.14);
+          const esVerdeTierra = (g > 0.55 && r < 0.22 && b < 0.25);
+          if (esNaranjaPoliflex || esVerdeTierra) return true;
+        }
       }
       return false;
     }
 
-    // Verifica si un color base es neutro (blanco, gris, plata o negro) para no pisar tuberías que ya traen color vivo (ej. amarillo)
+    // Verifica si un color base es neutro (blanco, gris, plata o negro) para no pisar elementos que ya traen color vivo
     function esColorNeutro(colorFactor) {
       if (!Array.isArray(colorFactor) || colorFactor.length < 3) return true;
       const [r, g, b] = colorFactor;
       return (Math.max(r, g, b) - Math.min(r, g, b)) < 0.22;
     }
 
-    // Identifica materiales estrictamente de tubería/conexiones (excluyendo muebles sanitarios blancos como inodoro o lavabo)
+    // Identifica tuberías/canalizaciones (excluyendo muebles sanitarios blancos y equipos)
     function esTuberiaParaRecolor(nombre) {
       const n = (nombre || '').toLowerCase();
       const esMuebleOEquipo = /(inodoro|wc|lavabo|tarja|regadera|coladera|mueble|aparato|porcelana|loza|tinaco|cisterna|bomba|calentador)/.test(n);
       if (esMuebleOEquipo) return false;
-      return /(cloruro|polivinilo|polyvinyl|chloride|pvc|cpvc|upvc|ppr|tuboplus|rotoplas|polipropileno|polietileno|polyethylene|pead|hdpe|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|galvaniz|hidr[aá]ul|sanitar|pluvial|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|fr[ií]a|caliente|cold|hot|ventila|gas|conexi[oó]n|fitting|codo|tee|\baf\b|\bac\b)/.test(n);
+      return /(poliflex|conduit|\bemt\b|condulet|chalupa|charola|portacable|canalizaci[oó]n|cableado|cable|wire|alambre|circuito|circuit|cloruro|polivinilo|polyvinyl|chloride|pvc|cpvc|upvc|ppr|tuboplus|rotoplas|polipropileno|polietileno|polyethylene|pead|hdpe|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|galvaniz|hidr[aá]ul|sanitar|pluvial|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|fr[ií]a|caliente|cold|hot|ventila|gas|conexi[oó]n|fitting|codo|tee|el[eé]ctric|electric|\baf\b|\bac\b)/.test(n);
     }
 
-    // Asigna color automático de alto contraste: respeta tuberías ya coloreadas (ej. amarillo) y pinta las grises/PVC en color vivo
+    // Asigna color automático de alto contraste según la disciplina activa (Hidrosanitario o Eléctrico)
     function detectarColorAutoMep(nombre, esMep, origColor) {
       if (!esMep) return { colorOverride: null, esTuberiaAuto: false };
       const n = (nombre || '').toLowerCase();
+
+      if (disciplinaMepActual === 'electrico') {
+        if (/(iluminac|luminaria|l[aá]mpara|lamp|foco|spot|arbotante|dicroic|\bled\b|lighting|alumbrado)/.test(n)) return { colorOverride: 'gas', esTuberiaAuto: true };
+        if (/(contacto|tomacorriente|receptacle|outlet|fuerza|power|clima|minisplit|bomba)/.test(n)) return { colorOverride: 'caliente', esTuberiaAuto: true };
+        if (/(tablero|centro[\s_-]*de[\s_-]*carga|subpanel|panelboard|breaker|pastilla|termomagn|disyuntor|mufa|medidor|acometida|datos|voz|utp|rj45|internet|cctv|coaxial)/.test(n)) return { colorOverride: 'fria', esTuberiaAuto: true };
+        if (/(tierra[\s_-]*f[ií]sica|puesta[\s_-]*a[\s_-]*tierra|copperweld|grounding|ground)/.test(n)) return { colorOverride: 'sanitario', esTuberiaAuto: true };
+        if (/(apagador|switch|dimmer|intercom|control)/.test(n)) return { colorOverride: 'magenta', esTuberiaAuto: true };
+        if (esTuberiaParaRecolor(nombre) && esColorNeutro(origColor)) {
+          return { colorOverride: colorConduitActual, esTuberiaAuto: true };
+        }
+        return { colorOverride: null, esTuberiaAuto: false };
+      }
+
       if (/(agua[\s_-]*caliente|hot[\s_-]*water|cpvc|\bacs\b|calefac|caliente|\bhot\b)/.test(n)) return { colorOverride: 'caliente', esTuberiaAuto: true };
       if (/(agua[\s_-]*fr[ií]a|cold[\s_-]*water|fr[ií]a|\bcold\b|\bafs\b|agua[\s_-]*potable|potable|hidr[aá]ulic[a-z]*[\s_-]*fr[ií])/.test(n)) return { colorOverride: 'fria', esTuberiaAuto: true };
       if (/(\bgas\b)/.test(n)) return { colorOverride: 'gas', esTuberiaAuto: true };
@@ -468,15 +538,18 @@
     }
 
     function actualizarBarraColores() {
+      const activo = obtenerColorActivo();
       document.querySelectorAll('#mep-color-bar button').forEach(btn => {
         const val = btn.dataset.color;
-        btn.classList.toggle('active', (val === 'orig' && colorTubosActual === null) || val === colorTubosActual);
+        btn.classList.toggle('active', (val === 'orig' && activo === null) || val === activo);
       });
     }
 
     function cambiarColorTubos(colorKey) {
-      colorTubosActual = colorKey;
+      if (disciplinaMepActual === 'electrico') colorConduitActual = colorKey;
+      else colorTubosActual = colorKey;
       actualizarBarraColores();
+
       let cambiados = 0;
       estadoMateriales.forEach((st) => {
         if (st.esTuberiaAuto) {
@@ -487,10 +560,11 @@
         }
       });
       aplicarEstilosMateriales();
+      const etiqueta = disciplinaMepActual === 'electrico' ? 'Canalizaciones / conduit' : 'Tuberías grises/PVC';
       if (cambiados > 0) {
-        mostrarGuia(colorKey ? `Tuberías grises/PVC → ${COLOR_PRESETS[colorKey].label}.` : 'Tuberías restauradas a su color original.', 2200);
+        mostrarGuia(colorKey ? `${etiqueta} → ${COLOR_PRESETS[colorKey].label}.` : `${etiqueta} restauradas a color original.`, 2200);
       } else {
-        mostrarGuia('No hay tuberías neutras detectadas; usa el círculo de color en Capas.', 2800);
+        mostrarGuia('No hay canalizaciones neutras detectadas; usa el círculo de color en Capas.', 2800);
       }
     }
 
@@ -507,18 +581,35 @@
       }, { passive: false });
     });
 
+    function aplicarUiModoMep(activar) {
+      const esElec = disciplinaMepActual === 'electrico';
+      btnMepXray.classList.toggle('mep-active', activar && !esElec);
+      btnMepXray.classList.toggle('elec-active', activar && esElec);
+      btnMepXray.textContent = activar
+        ? '🩻 Arq. Fantasma: ON'
+        : (esElec ? '🩻 Ver Eléctrico' : '🩻 Ver Tuberías');
+
+      mepLegend.classList.toggle('visible', activar);
+      mepLegend.classList.toggle('elec', esElec);
+      mepLegend.innerHTML = esElec ? LEGEND_ELEC_HTML : LEGEND_HIDRO_HTML;
+
+      mepColorBar.classList.toggle('visible', activar);
+      mepColorLabel.textContent = esElec ? 'Color conduit:' : 'Color tubos:';
+      actualizarBarraColores();
+    }
+
     function activarModoVerTuberias(activar) {
       soloArqTransparente = activar;
-      btnMepXray.classList.toggle('mep-active', activar);
-      btnMepXray.textContent = activar ? '🩻 Arq. Fantasma: ON' : '🩻 Ver Tuberías';
-      mepLegend.classList.toggle('visible', activar);
-      mepColorBar.classList.toggle('visible', activar);
+      aplicarUiModoMep(activar);
 
       if (activar) {
         opacidadGlobal = 0.10;
         sliderOpacidad.value = 10;
         opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">10%</span>';
-        mostrarGuia('Tuberías grises/PVC resaltadas en color vivo. Cámbialas desde "Color tubos".', 4000);
+        const msg = disciplinaMepActual === 'electrico'
+          ? 'Canalizaciones eléctricas resaltadas. Cámbialas desde "Color conduit".'
+          : 'Tuberías grises/PVC resaltadas en color vivo. Cámbialas desde "Color tubos".';
+        mostrarGuia(msg, 4000);
       } else {
         opacidadGlobal = 1.0;
         sliderOpacidad.value = 100;
@@ -542,15 +633,16 @@
       document.getElementById('p-nombre').textContent = proyecto.nombre;
       document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
 
-      if ((proyecto.id || '').toLowerCase().includes('hidrosanitario')) {
+      const modoInicial = obtenerModoDisciplina(proyecto.id);
+      disciplinaMepActual = modoInicial;
+      if (modoInicial === 'hidrosanitario' || modoInicial === 'electrico') {
         soloArqTransparente = true;
         opacidadGlobal = 0.10;
         sliderOpacidad.value = 10;
-        btnMepXray.classList.add('mep-active');
-        btnMepXray.textContent = '🩻 Arq. Fantasma: ON';
-        mepLegend.classList.add('visible');
-        mepColorBar.classList.add('visible');
         opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">10%</span>';
+        aplicarUiModoMep(true);
+      } else {
+        aplicarUiModoMep(false);
       }
 
       const barra = document.getElementById('disciplinas-bar');
@@ -562,15 +654,17 @@
           btn.onclick = () => {
             document.querySelectorAll('#disciplinas-bar .chip').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            visor.src = d.archivo;
+            const modo = obtenerModoDisciplina(d.nombre);
+            disciplinaMepActual = modo;
             const baseTitulo = (proyecto.nombre || '').split('—')[0].trim();
             document.getElementById('p-nombre').textContent = baseTitulo ? `${baseTitulo} — ${d.nombre}` : d.nombre;
             cerrarFichaBim();
-            if (d.nombre.toLowerCase().includes('hidrosanitario')) {
+            if (modo === 'hidrosanitario' || modo === 'electrico') {
               activarModoVerTuberias(true);
-            } else if (soloArqTransparente) {
+            } else {
               activarModoVerTuberias(false);
             }
+            visor.src = d.archivo;
           };
           barra.appendChild(btn);
         });
@@ -725,7 +819,7 @@
       modoBim = !modoBim;
       btnBim.classList.toggle('bim-active', modoBim);
       btnBim.textContent = modoBim ? 'ℹ️ Toca un elemento...' : 'ℹ️ Info BIM';
-      if (modoBim) mostrarGuia('Modo BIM activo: toca un muro, columna, tubería o conexión para ver su Familia y Tipo.');
+      if (modoBim) mostrarGuia('Modo BIM activo: toca un muro, columna, tubería, luminaria, apagador o contacto.');
       else { arGuide.classList.remove('visible'); cerrarFichaBim(); }
     }
     function cerrarFichaBim() { bimCard.classList.remove('open'); }
@@ -783,31 +877,42 @@
 
     function clasificarElemento(categoria, familia, tipo) {
       const ref = `${categoria} ${familia} ${tipo}`.toLowerCase();
+      // Eléctrico
+      if (/(luminaria|lighting fixture|l[aá]mpara|foco|spot|arbotante|dicroic|\bled\b)/.test(ref)) return { etiqueta: 'Tipo de Luminaria', esMep: true, tipoMep: 'elec' };
+      if (/(lighting device|dispositivo de iluminaci[oó]n|apagador|interruptor|switch|dimmer)/.test(ref)) return { etiqueta: 'Apagador / Interruptor', esMep: true, tipoMep: 'elec' };
+      if (/(electrical fixture|aparato el[eé]ctrico|contacto|tomacorriente|receptacle|outlet)/.test(ref)) return { etiqueta: 'Contacto / Aparato Eléctrico', esMep: true, tipoMep: 'elec' };
+      if (/(electrical equipment|equipo el[eé]ctrico|tablero|centro[\s_-]*de[\s_-]*carga|panelboard|subpanel|breaker|pastilla|medidor|mufa|acometida)/.test(ref)) return { etiqueta: 'Tablero / Equipo Eléctrico', esMep: true, tipoMep: 'elec' };
+      if (/(conduit fitting|uni[oó]n de tubo|condulet|chalupa|caja de registro)/.test(ref)) return { etiqueta: 'Accesorio / Caja Eléctrica', esMep: true, tipoMep: 'elec' };
+      if (/(cable tray|bandeja de cables|charola)/.test(ref)) return { etiqueta: 'Charola Portacables', esMep: true, tipoMep: 'elec' };
+      if (/(conduit|poliflex|\bemt\b|canalizaci[oó]n|tubos?\b)/.test(ref)) return { etiqueta: 'Canalización / Conduit', esMep: true, tipoMep: 'elec' };
+      if (/(circuito|circuit|cableado|cable|wire|alambre|tierra[\s_-]*f[ií]sica|copperweld)/.test(ref)) return { etiqueta: 'Cableado / Circuito', esMep: true, tipoMep: 'elec' };
+      // Hidrosanitario
       if (/(tuber[ií]a|pipe|pvc|cpvc|ppr|tuboplus|cobre|hidr[aá]ulic|sanitari|pluvial|desag[uü]e|suministro|agua)/.test(ref)) {
         if (/(uni[oó]n|codo|tee|ye|reducci[oó]n|conexi[oó]n|fitting|accesorio|v[aá]lvula|valve)/.test(ref)) {
-          return { etiqueta: 'Conexión / Accesorio', esMep: true };
+          return { etiqueta: 'Conexión / Accesorio', esMep: true, tipoMep: 'hidro' };
         }
-        return { etiqueta: 'Tipo de Tubería', esMep: true };
+        return { etiqueta: 'Tipo de Tubería', esMep: true, tipoMep: 'hidro' };
       }
-      if (/(uni[oó]n|codo|conexi[oó]n|fitting|v[aá]lvula|valve)/.test(ref)) return { etiqueta: 'Conexión Hidrosanitaria', esMep: true };
-      if (/(mueble|aparato|fixture|inodoro|wc|lavabo|tarja|regadera|coladera)/.test(ref)) return { etiqueta: 'Mueble Sanitario', esMep: true };
-      if (/(bomba|cisterna|tinaco|calentador|hidroneum|equipo mec[aá]nico|mechanical)/.test(ref)) return { etiqueta: 'Equipo Hidrosanitario', esMep: true };
-      if (/(muro|wall)/.test(ref)) return { etiqueta: 'Tipo de Muro', esMep: false };
-      if (/(puerta|door|cancel|port[oó]n)/.test(ref)) return { etiqueta: 'Tipo de Puerta', esMep: false };
-      if (/(columna|pilar|castillo|column)/.test(ref)) return { etiqueta: 'Tipo de Columna', esMep: false };
-      if (/(trabe|viga|armaz[oó]n|framing|beam)/.test(ref)) return { etiqueta: 'Tipo de Trabe / Viga', esMep: false };
-      if (/(losa|suelo|floor|slab)/.test(ref)) return { etiqueta: 'Tipo de Losa / Piso', esMep: false };
-      if (/(ciment|zapata|foundation)/.test(ref)) return { etiqueta: 'Tipo de Cimentación', esMep: false };
-      if (/(ventana|window)/.test(ref)) return { etiqueta: 'Tipo de Ventana', esMep: false };
-      if (/(escalera|stair)/.test(ref)) return { etiqueta: 'Tipo de Escalera', esMep: false };
-      return { etiqueta: 'Tipo de Familia', esMep: false };
+      if (/(uni[oó]n|codo|conexi[oó]n|fitting|v[aá]lvula|valve)/.test(ref)) return { etiqueta: 'Conexión Hidrosanitaria', esMep: true, tipoMep: 'hidro' };
+      if (/(mueble|aparato|fixture|inodoro|wc|lavabo|tarja|regadera|coladera)/.test(ref)) return { etiqueta: 'Mueble Sanitario', esMep: true, tipoMep: 'hidro' };
+      if (/(bomba|cisterna|tinaco|calentador|hidroneum|equipo mec[aá]nico|mechanical)/.test(ref)) return { etiqueta: 'Equipo Hidrosanitario', esMep: true, tipoMep: 'hidro' };
+      // Arquitectura y Estructura
+      if (/(muro|wall)/.test(ref)) return { etiqueta: 'Tipo de Muro', esMep: false, tipoMep: '' };
+      if (/(puerta|door|cancel|port[oó]n)/.test(ref)) return { etiqueta: 'Tipo de Puerta', esMep: false, tipoMep: '' };
+      if (/(columna|pilar|castillo|column)/.test(ref)) return { etiqueta: 'Tipo de Columna', esMep: false, tipoMep: '' };
+      if (/(trabe|viga|armaz[oó]n|framing|beam)/.test(ref)) return { etiqueta: 'Tipo de Trabe / Viga', esMep: false, tipoMep: '' };
+      if (/(losa|suelo|floor|slab)/.test(ref)) return { etiqueta: 'Tipo de Losa / Piso', esMep: false, tipoMep: '' };
+      if (/(ciment|zapata|foundation)/.test(ref)) return { etiqueta: 'Tipo de Cimentación', esMep: false, tipoMep: '' };
+      if (/(ventana|window)/.test(ref)) return { etiqueta: 'Tipo de Ventana', esMep: false, tipoMep: '' };
+      if (/(escalera|stair)/.test(ref)) return { etiqueta: 'Tipo de Escalera', esMep: false, tipoMep: '' };
+      return { etiqueta: 'Tipo de Familia', esMep: false, tipoMep: '' };
     }
 
     function inspeccionarElementoBim(clientX, clientY) {
       const mat = visor.materialFromPoint(clientX, clientY);
       const hitPos = visor.positionAndNormalFromPoint(clientX, clientY);
       if (!mat && !hitPos) {
-        mostrarGuia('Toca directamente sobre un muro, columna, tubería o conexión.', 2500);
+        mostrarGuia('Toca directamente sobre un muro, columna, tubería, luminaria o contacto.', 2500);
         return;
       }
 
@@ -832,8 +937,13 @@
       const pId = buscarProp(props, /^(elementid|element id|revitid|id|uniqueid)$/);
       const pMarca = buscarProp(props, /^(mark|marca|type mark|marca de tipo)$/);
       const pSistema = buscarProp(props, /^(system type|tipo de sistema|system name|nombre de sistema|system classification|clasificaci[oó]n de sistema)$/);
-      const pDiam = buscarProp(props, /^(diameter|di[aá]metro|size|tama[ñn]o|nominal diameter|di[aá]metro nominal)$/);
+      const pDiam = buscarProp(props, /^(diameter|di[aá]metro|size|tama[ñn]o|nominal diameter|di[aá]metro nominal|trade size|conduit size|tama[ñn]o comercial|di[aá]metro de tubo)$/);
       const pPend = buscarProp(props, /^(slope|pendiente)$/);
+      const pVolt = buscarProp(props, /^(voltage|voltaje|tensi[oó]n|rated voltage)$/);
+      const pCirc = buscarProp(props, /^(circuit number|n[uú]mero de circuito|circuito|circuit)$/);
+      const pPanel = buscarProp(props, /^(panel|panel name|tablero|nombre de tablero|distribution system|sistema de distribuci[oó]n)$/);
+      const pCarga = buscarProp(props, /^(apparent load|carga aparente|wattage|potencia|load|carga|power)$/);
+      const pCalibre = buscarProp(props, /^(wire size|calibre)$/);
       const pNivel = buscarProp(props, /^(level|nivel|reference level|nivel de referencia)$/);
 
       let categoria = pCat ? pCat.val : '';
@@ -855,11 +965,13 @@
         tipo = sp.slice(1).join(' : ');
       }
 
-      const { etiqueta, esMep } = clasificarElemento(categoria, familia, tipo);
-      const tieneDatosBim = Boolean(familia || tipo || categoria || pSistema || pDiam);
+      const { etiqueta, esMep, tipoMep } = clasificarElemento(categoria, familia, tipo);
+      const esElec = tipoMep === 'elec' || Boolean(pVolt || pCirc || pPanel || pCarga || pCalibre);
+      const tieneDatosBim = Boolean(familia || tipo || categoria || pSistema || pDiam || pVolt || pCirc || pPanel || pCarga);
 
       bimCat.textContent = (categoria || etiqueta.replace('Tipo de ', '')).toUpperCase();
-      bimCat.classList.toggle('mep', esMep);
+      bimCat.classList.toggle('mep', esMep && !esElec);
+      bimCat.classList.toggle('elec', esElec);
       bimTitulo.textContent = tipo || familia || mat?.name || 'Elemento sin datos BIM';
       bimBody.innerHTML = '';
 
@@ -870,10 +982,16 @@
         bimBody.appendChild(row);
       };
 
-      if (tipo) agregarFila(etiqueta, tipo, esMep ? 'mep-highlight' : 'highlight');
-      if (familia) agregarFila('Familia', familia, !tipo ? 'highlight' : '');
-      if (pSistema) agregarFila('Sistema', pSistema.val, 'mep-highlight');
-      if (pDiam) agregarFila('Diámetro / Tamaño', pDiam.val, 'mep-highlight');
+      const hlClass = esElec ? 'elec-highlight' : (esMep ? 'mep-highlight' : 'highlight');
+      if (tipo) agregarFila(etiqueta, tipo, hlClass);
+      if (familia) agregarFila('Familia', familia, !tipo ? hlClass : '');
+      if (pPanel) agregarFila('Tablero / Panel', pPanel.val, 'elec-highlight');
+      if (pCirc) agregarFila('Circuito', pCirc.val, 'elec-highlight');
+      if (pVolt) agregarFila('Voltaje', pVolt.val, 'elec-highlight');
+      if (pCarga) agregarFila('Carga / Potencia', pCarga.val, 'elec-highlight');
+      if (pCalibre) agregarFila('Calibre', pCalibre.val, 'elec-highlight');
+      if (pSistema) agregarFila('Sistema', pSistema.val, esElec ? 'elec-highlight' : 'mep-highlight');
+      if (pDiam) agregarFila(esElec ? 'Tamaño Conduit' : 'Diámetro / Tamaño', pDiam.val, esElec ? 'elec-highlight' : 'mep-highlight');
       if (pPend) agregarFila('Pendiente', pPend.val, 'mep-highlight');
       if (categoria) agregarFila('Categoría', categoria);
       if (pNivel) agregarFila('Nivel Revit', pNivel.val);
@@ -882,7 +1000,7 @@
       if (mat?.name) agregarFila('Material', mat.name);
       if (hitPos?.position) agregarFila('Elevación aprox. (Y)', `${hitPos.position.y.toFixed(2)} m`);
 
-      const clavesUsadas = new Set([pCat?.key, pFam?.key, pTipo?.key, pId?.key, pMarca?.key, pSistema?.key, pDiam?.key, pPend?.key, pNivel?.key, 'name'].filter(Boolean));
+      const clavesUsadas = new Set([pCat?.key, pFam?.key, pTipo?.key, pId?.key, pMarca?.key, pSistema?.key, pDiam?.key, pPend?.key, pVolt?.key, pCirc?.key, pPanel?.key, pCarga?.key, pCalibre?.key, pNivel?.key, 'name'].filter(Boolean));
       const extras = Object.entries(props).filter(([k]) => !clavesUsadas.has(k));
 
       if (extras.length > 0) {
@@ -922,7 +1040,7 @@
 
       const hint = document.createElement('div');
       hint.className = 'layers-hint';
-      hint.textContent = 'Nombre: ocultar/mostrar (doble toque = sólido 💧) · Círculo: cambiar color individual';
+      hint.textContent = `Nombre: ocultar/mostrar (doble toque = sólido ${disciplinaMepActual === 'electrico' ? '⚡' : '💧'}) · Círculo: color individual`;
       layersPanel.appendChild(hint);
 
       const materiales = visor.model?.materials || [];
@@ -954,14 +1072,15 @@
 
         const actualizarChip = () => {
           const st = estadoMateriales.get(mat);
-          chip.className = 'chip' + (st.visible ? ' active' : '') + (st.esMep ? ' mep-tag' : '');
-          chip.textContent = (st.esMep ? '💧 ' : '') + nombre;
+          const esElec = disciplinaMepActual === 'electrico';
+          chip.className = 'chip' + (st.visible ? ' active' : '') + (st.esMep ? (esElec ? ' elec-tag' : ' mep-tag') : '');
+          chip.textContent = (st.esMep ? (esElec ? '⚡ ' : '💧 ') : '') + nombre;
 
           if (st.colorOverride && COLOR_PRESETS[st.colorOverride]) {
             const p = COLOR_PRESETS[st.colorOverride];
             dotBtn.style.background = p.dot;
             dotBtn.style.borderColor = '#fff';
-            dotBtn.style.color = (st.colorOverride === 'gas' || st.colorOverride === 'cian') ? '#111' : '#fff';
+            dotBtn.style.color = (st.colorOverride === 'gas' || st.colorOverride === 'cian' || st.colorOverride === 'naranja') ? '#111' : '#fff';
             dotBtn.textContent = p.icon;
           } else {
             dotBtn.style.background = 'rgba(255,255,255,0.12)';
@@ -980,7 +1099,7 @@
           if (now - lastTap < 320) {
             st.esMep = !st.esMep;
             st.visible = true;
-            mostrarGuia(st.esMep ? `💧 "${nombre}" fijado 100% sólido.` : `"${nombre}" pasó a transparencia.`, 2200);
+            mostrarGuia(st.esMep ? `${disciplinaMepActual === 'electrico' ? '⚡' : '💧'} "${nombre}" fijado 100% sólido.` : `"${nombre}" pasó a transparencia.`, 2200);
           } else {
             st.visible = !st.visible;
           }

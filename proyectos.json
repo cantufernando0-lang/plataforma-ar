@@ -44,6 +44,10 @@
       {
         "nombre": "Hidrosanitario",
         "archivo": "./modelos/casa-rio-hidrosanitario.glb"
+      },
+      {
+        "nombre": "Eléctrico",
+        "archivo": "./modelos/casa-rio-electrico.glb"
       }
     ],
     "camaras": [
@@ -96,6 +100,10 @@
         "archivo": "./modelos/casa-rio-hidrosanitario.glb"
       },
       {
+        "nombre": "Eléctrico",
+        "archivo": "./modelos/casa-rio-electrico.glb"
+      },
+      {
         "nombre": "Arquitectura",
         "archivo": "./modelos/casa-rio.glb"
       }
@@ -140,6 +148,10 @@
         "archivo": "./modelos/casa-rio-hidrosanitario.glb"
       },
       {
+        "nombre": "Eléctrico",
+        "archivo": "./modelos/casa-rio-electrico.glb"
+      },
+      {
         "nombre": "Estructura",
         "archivo": "./modelos/casa-rio-estructura.glb"
       },
@@ -179,6 +191,64 @@
         "titulo": "Regla de Obra MEP",
         "detalle": "Pendiente sanitaria mínima 2%. Cero ranuras o ahogados en elementos estructurales.",
         "pos": "1.2 0.8 0",
+        "normal": "0 1 0"
+      }
+    ]
+  },
+  {
+    "id": "casa-rio-electrico",
+    "nombre": "Casa Residencial Río — Eléctrico",
+    "ubicacion": "Cancún, Q. Roo",
+    "descripcion": "Canalizaciones (poliflex/conduit), circuitos de iluminación y contactos, tableros y puesta a tierra con ficha BIM para control en obra.",
+    "disciplinas": [
+      {
+        "nombre": "Eléctrico",
+        "archivo": "./modelos/casa-rio-electrico.glb"
+      },
+      {
+        "nombre": "Hidrosanitario",
+        "archivo": "./modelos/casa-rio-hidrosanitario.glb"
+      },
+      {
+        "nombre": "Estructura",
+        "archivo": "./modelos/casa-rio-estructura.glb"
+      },
+      {
+        "nombre": "Arquitectura",
+        "archivo": "./modelos/casa-rio.glb"
+      }
+    ],
+    "camaras": [
+      {
+        "nombre": "Isométrico",
+        "target": "auto",
+        "orbit": "45deg 65deg auto",
+        "fov": "45deg"
+      },
+      {
+        "nombre": "Planta Baja",
+        "target": "0m 2.4m 0m",
+        "orbit": "0deg 90deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Planta Alta",
+        "target": "0m 5.2m 0m",
+        "orbit": "45deg 90deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Azotea",
+        "target": "0m 7.8m 0m",
+        "orbit": "45deg 70deg auto",
+        "fov": "50deg"
+      }
+    ],
+    "hotspots": [
+      {
+        "titulo": "Control Eléctrico",
+        "detalle": "Verificar continuidad de canalizaciones, cajas de registro y alturas de apagadores/contactos antes de colar o aplanar.",
+        "pos": "1.2 1.2 0",
         "normal": "0 1 0"
       }
     ]
