@@ -31,7 +31,7 @@
     "id": "casa-rio",
     "nombre": "Casa Residencial Río — Arquitectura",
     "ubicacion": "Cancún, Q. Roo",
-    "descripcion": "Modelo arquitectónico exportado desde Revit para revisión en obra 1:1 y recorrido interior.",
+    "descripcion": "Modelo arquitectónico BIM para supervisión en obra 1:1, verificación de espacios y cruce de disciplinas.",
     "disciplinas": [
       {
         "nombre": "Arquitectura",
@@ -40,6 +40,10 @@
       {
         "nombre": "Estructura",
         "archivo": "./modelos/casa-rio-estructura.glb"
+      },
+      {
+        "nombre": "Hidrosanitario",
+        "archivo": "./modelos/casa-rio-hidrosanitario.glb"
       }
     ],
     "camaras": [
@@ -50,29 +54,29 @@
         "fov": "45deg"
       },
       {
-        "nombre": "Sala",
-        "target": "0m 1.6m 0m",
+        "nombre": "Sala (PB)",
+        "target": "0m 2.4m 0m",
         "orbit": "0deg 90deg 0.05m",
         "fov": "78deg"
       },
       {
         "nombre": "Escaleras",
-        "target": "2m 1.8m -1m",
+        "target": "2m 2.4m -1m",
         "orbit": "120deg 85deg 0.05m",
         "fov": "78deg"
       },
       {
         "nombre": "Planta Alta",
-        "target": "0m 4.5m 0m",
+        "target": "0m 5.2m 0m",
         "orbit": "45deg 90deg 0.05m",
         "fov": "78deg"
       }
     ],
     "hotspots": [
       {
-        "titulo": "Salida Hidráulica",
-        "detalle": "No ranurar elementos estructurales. Verificar altura a 0.60 m.",
-        "pos": "1.5 0.6 0.0",
+        "titulo": "Nivel NPT Planta Baja",
+        "detalle": "Verificar nivel de piso terminado interior a +0.80 m sobre nivel de banqueta.",
+        "pos": "0 0.8 0",
         "normal": "0 1 0"
       }
     ]
@@ -81,11 +85,15 @@
     "id": "casa-rio-estructura",
     "nombre": "Casa Residencial Río — Estructura",
     "ubicacion": "Cancún, Q. Roo",
-    "descripcion": "Modelo estructural (cimentación, castillos, columnas, trabes y losas) con ficha BIM para supervisión en obra.",
+    "descripcion": "Modelo estructural (cimentación, castillos, columnas, trabes y losas) con ficha BIM para control en obra.",
     "disciplinas": [
       {
         "nombre": "Estructura",
         "archivo": "./modelos/casa-rio-estructura.glb"
+      },
+      {
+        "nombre": "Hidrosanitario",
+        "archivo": "./modelos/casa-rio-hidrosanitario.glb"
       },
       {
         "nombre": "Arquitectura",
@@ -101,13 +109,13 @@
       },
       {
         "nombre": "Planta Baja",
-        "target": "0m 1.6m 0m",
+        "target": "0m 2.4m 0m",
         "orbit": "0deg 90deg 0.05m",
         "fov": "78deg"
       },
       {
         "nombre": "Planta Alta",
-        "target": "0m 4.5m 0m",
+        "target": "0m 5.2m 0m",
         "orbit": "45deg 90deg 0.05m",
         "fov": "78deg"
       }
@@ -115,8 +123,62 @@
     "hotspots": [
       {
         "titulo": "Control Estructural",
-        "detalle": "Prohibido ranurar o ahogar tuberías en columnas, trabes y castillos.",
+        "detalle": "Prohibido ranurar o ahogar tuberías en columnas, trabes, losas o castillos.",
         "pos": "0 1.5 0",
+        "normal": "0 1 0"
+      }
+    ]
+  },
+  {
+    "id": "casa-rio-hidrosanitario",
+    "nombre": "Casa Residencial Río — Hidrosanitario",
+    "ubicacion": "Cancún, Q. Roo",
+    "descripcion": "Red hidráulica, sanitaria, bajadas pluviales y cuarto de máquinas con ficha BIM de diámetros, pendientes y sistemas.",
+    "disciplinas": [
+      {
+        "nombre": "Hidrosanitario",
+        "archivo": "./modelos/casa-rio-hidrosanitario.glb"
+      },
+      {
+        "nombre": "Estructura",
+        "archivo": "./modelos/casa-rio-estructura.glb"
+      },
+      {
+        "nombre": "Arquitectura",
+        "archivo": "./modelos/casa-rio.glb"
+      }
+    ],
+    "camaras": [
+      {
+        "nombre": "Isométrico",
+        "target": "auto",
+        "orbit": "45deg 65deg auto",
+        "fov": "45deg"
+      },
+      {
+        "nombre": "Planta Baja",
+        "target": "0m 2.4m 0m",
+        "orbit": "0deg 90deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Planta Alta",
+        "target": "0m 5.2m 0m",
+        "orbit": "45deg 90deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Azotea",
+        "target": "0m 7.8m 0m",
+        "orbit": "45deg 70deg auto",
+        "fov": "50deg"
+      }
+    ],
+    "hotspots": [
+      {
+        "titulo": "Regla de Obra MEP",
+        "detalle": "Pendiente sanitaria mínima 2%. Cero ranuras o ahogados en elementos estructurales.",
+        "pos": "1.2 0.8 0",
         "normal": "0 1 0"
       }
     ]

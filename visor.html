@@ -3,34 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Experiencia 3D & WebAR | ArqKAOS</title>
+  <title>Visor Técnico BIM & WebAR | Control de Obra</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --glass: rgba(14, 16, 22, 0.72);
-      --glass-strong: rgba(14, 16, 22, 0.88);
-      --border: rgba(255, 255, 255, 0.16);
+      --bg: #0f1115;
+      --glass: rgba(16, 19, 26, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
       --accent: #d4a373;
-      --accent-glow: rgba(212, 163, 115, 0.35);
       --locked: #22c55e;
       --bim: #a855f7;
+      --mep: #0ea5e9;
       --game: #f59e0b;
       --text: #f8fafc;
-      --muted: #cbd5e1;
+      --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-user-select: none; user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; color: var(--text); transition: background 0.8s ease; }
-
-    /* Atmósferas Cinematográficas (Cielos) */
-    body.env-dia {
-      background: linear-gradient(180deg, #0ea5e9 0%, #7dd3fc 42%, #e0f2fe 72%, #cbd5e1 100%);
-    }
-    body.env-atardecer {
-      background: linear-gradient(180deg, #1e293b 0%, #7c2d12 32%, #ea580c 58%, #fdba74 80%, #fef3c7 100%);
-    }
-    body.env-noche {
-      background: radial-gradient(circle at 50% 15%, #1e293b 0%, #0f172a 50%, #020617 100%);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-user-select: none; user-select: none; }
+    body, html { width: 100%; height: 100%; background: radial-gradient(circle at 50% 35%, #1e2430 0%, #0f1115 80%); overflow: hidden; color: var(--text); }
 
     model-viewer {
       width: 100%; height: 100%;
@@ -39,16 +28,10 @@
       --progress-bar-height: 3px;
     }
 
-    /* Viñeta sutil cinematográfica (efecto lente de cámara) */
-    .vignette {
-      position: fixed; inset: 0; pointer-events: none; z-index: 2;
-      background: radial-gradient(circle, transparent 58%, rgba(0,0,0,0.42) 100%);
-    }
-
-    /* Mira central en Modo Juego */
+    /* Mira central en Modo Explorar */
     #crosshair {
       display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 16px; height: 16px; pointer-events: none; z-index: 10; opacity: 0.7;
+      width: 16px; height: 16px; pointer-events: none; z-index: 10; opacity: 0.75;
     }
     #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,0.8); }
     #crosshair::before { top: 7px; left: 0; width: 16px; height: 2px; }
@@ -62,173 +45,160 @@
     }
     #ar-lock-shield.active { display: block; }
 
-    /* Barra Superior Minimalista */
+    /* Barra Superior Técnica */
     .top-bar {
-      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 14;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 14;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       pointer-events: none;
     }
-    .glass-pill {
+    .pill {
       pointer-events: auto; background: var(--glass); border: 1px solid var(--border);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-radius: 14px; padding: 8px 14px; color: var(--text); text-decoration: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      backdrop-filter: blur(12px); border-radius: 12px; padding: 7px 12px;
+      font-size: 0.82rem; color: var(--text); text-decoration: none;
     }
-    .brand-pill { display: flex; flex-direction: column; }
-    .brand-pill strong { font-size: 0.92rem; letter-spacing: 0.02em; }
-    .brand-pill span { font-size: 0.72rem; color: var(--accent); font-weight: 500; }
-
-    .top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
-
-    /* Selector de Atmósfera (Día / Atardecer / Noche) */
-    .env-switcher {
-      pointer-events: auto; display: flex; gap: 4px; padding: 4px;
-      background: var(--glass); border: 1px solid var(--border);
-      backdrop-filter: blur(14px); border-radius: 999px;
-    }
-    .env-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; cursor: pointer; transition: 0.25s;
-    }
-    .env-btn.active { background: var(--accent); color: #111; font-weight: 700; }
-
-    /* Botón de Venta / WhatsApp */
-    .cta-venta {
-      pointer-events: auto; background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #fff; border: none; border-radius: 999px; padding: 7px 14px;
-      font-size: 0.75rem; font-weight: 700; text-decoration: none;
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.4); display: flex; align-items: center; gap: 6px;
-    }
-
-    /* Subtítulo Cinematográfico durante Tour */
-    #tour-banner {
-      display: none; position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
-      z-index: 13; background: rgba(10, 12, 18, 0.78); border: 1px solid var(--accent);
-      backdrop-filter: blur(12px); padding: 8px 20px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; color: #fff;
-      text-transform: uppercase; pointer-events: none; text-align: center;
-    }
-    #tour-banner.visible { display: block; animation: fadeIn 0.35s ease; }
-
-    @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .title-pill strong { display: block; font-size: 0.88rem; }
+    .title-pill span { font-size: 0.72rem; color: var(--accent); }
 
     /* Guía flotante */
     #ar-guide {
-      display: none; position: absolute; top: 124px; left: 50%; transform: translateX(-50%);
-      z-index: 13; background: rgba(15, 17, 21, 0.90); border: 1px solid var(--border);
+      display: none; position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 13; background: rgba(15, 17, 21, 0.94); border: 1px solid var(--accent);
       color: var(--text); padding: 7px 15px; border-radius: 999px;
-      font-size: 0.75rem; text-align: center; max-width: 90%;
+      font-size: 0.74rem; text-align: center; max-width: 92%;
       backdrop-filter: blur(10px); pointer-events: none;
     }
     #ar-guide.visible { display: block; }
 
     /* Tarjeta flotante de Ficha BIM */
     #bim-card {
-      display: none; position: absolute; top: 126px; right: 14px; z-index: 16;
-      width: min(310px, calc(100% - 28px)); max-height: 42vh; overflow-y: auto;
-      background: var(--glass-strong); border: 1px solid var(--bim);
-      backdrop-filter: blur(16px); border-radius: 14px; padding: 12px 14px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55); pointer-events: auto;
+      display: none; position: absolute; top: 108px; right: 12px; z-index: 16;
+      width: min(335px, calc(100% - 24px)); max-height: 48vh; overflow-y: auto;
+      background: rgba(14, 16, 22, 0.94); border: 1px solid var(--bim);
+      backdrop-filter: blur(14px); border-radius: 14px; padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65); pointer-events: auto;
     }
     #bim-card.open { display: block; }
-    .bim-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
-    .bim-header strong { font-size: 0.86rem; color: #e9d5ff; }
-    .bim-close { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; }
-    .bim-grid { display: flex; flex-direction: column; gap: 6px; font-size: 0.76rem; }
-    .bim-row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 4px; }
-    .bim-key { color: #9ca3af; }
-    .bim-val { color: #fff; font-weight: 500; text-align: right; }
+    .bim-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px;
+    }
+    .bim-cat-badge {
+      display: inline-block; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; background: rgba(168, 85, 247, 0.22); color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45); border-radius: 999px; padding: 2px 8px; margin-bottom: 4px;
+    }
+    .bim-cat-badge.mep {
+      background: rgba(14, 165, 233, 0.22); color: #bae6fd; border-color: rgba(14, 165, 233, 0.55);
+    }
+    .bim-header strong { display: block; font-size: 0.92rem; color: #fff; line-height: 1.25; }
+    .bim-close {
+      background: rgba(255,255,255,0.1); border: none; color: #fff;
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer; flex-shrink: 0;
+    }
+    .bim-grid { display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; }
+    .bim-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 4px;
+    }
+    .bim-row.highlight {
+      background: rgba(212, 163, 115, 0.14); border: 1px solid rgba(212, 163, 115, 0.38);
+      border-radius: 8px; padding: 6px 8px; margin-bottom: 2px;
+    }
+    .bim-row.mep-highlight {
+      background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(14, 165, 233, 0.4);
+      border-radius: 8px; padding: 6px 8px; margin-bottom: 2px;
+    }
+    .bim-key { color: var(--muted); flex-shrink: 0; }
+    .bim-row.highlight .bim-key { color: var(--accent); font-weight: 600; }
+    .bim-row.mep-highlight .bim-key { color: #7dd3fc; font-weight: 600; }
+    .bim-val { color: #fff; font-weight: 600; text-align: right; word-break: break-word; }
+    .bim-section-label {
+      font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-top: 6px; margin-bottom: 2px;
+    }
+    .bim-note { font-size: 0.71rem; color: #d4a373; margin-top: 7px; line-height: 1.4; }
 
-    /* Barra Inferior de Experiencia (Limpia para compradores) */
-    .dock {
+    /* Panel Técnico Principal (siempre accesible en obra) */
+    .hud {
       position: absolute; bottom: 76px; left: 12px; right: 12px; z-index: 14;
       max-width: 520px; margin: 0 auto;
       background: var(--glass); border: 1px solid var(--border);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-radius: 18px; padding: 10px 12px;
+      backdrop-filter: blur(14px); border-radius: 16px; padding: 10px 12px;
       display: flex; flex-direction: column; gap: 8px;
-      box-shadow: 0 12px 36px rgba(0,0,0,0.4);
-      transition: opacity 0.25s, transform 0.25s;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      transition: opacity 0.2s, transform 0.2s;
     }
-    .dock.hidden-in-game { opacity: 0; pointer-events: none; transform: translateY(20px); }
+    .hud.hidden-in-game { opacity: 0; pointer-events: none; transform: translateY(20px); }
+
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.75rem; flex-wrap: wrap; }
+    .hud-row label { color: #cbd5e1; white-space: nowrap; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 110px; }
 
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; align-items: center; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
+    .chips-label { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px; white-space: nowrap; }
     .chip {
-      background: rgba(255,255,255,0.09); border: 1px solid var(--border); color: var(--text);
-      border-radius: 999px; padding: 6px 12px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: 0.2s;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.74rem; cursor: pointer; white-space: nowrap; transition: 0.2s;
     }
     .chip.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
-    .chip.tour-on { background: #ef4444; color: #fff; border-color: #ef4444; font-weight: 700; }
-    .chip.game-btn { background: var(--game); color: #111; border-color: var(--game); font-weight: 700; }
     .chip.locked { background: var(--locked); color: #052e16; border-color: var(--locked); font-weight: 700; }
     .chip.bim-active { background: var(--bim); color: #fff; border-color: var(--bim); font-weight: 700; }
+    .chip.game-btn { background: var(--game); color: #111; border-color: var(--game); font-weight: 700; }
 
-    /* Panel Técnico Colapsable (Obra / BIM) */
-    #tech-drawer {
-      display: none; flex-direction: column; gap: 8px;
-      border-top: 1px solid var(--border); padding-top: 8px;
+    .layers-panel {
+      display: none; max-height: 100px; overflow-y: auto; border-top: 1px solid var(--border);
+      padding-top: 7px; flex-wrap: wrap; gap: 5px;
     }
-    #tech-drawer.open { display: flex; }
-    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.76rem; flex-wrap: wrap; }
-    .hud-row label { color: var(--muted); white-space: nowrap; }
-    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 110px; }
-
-    .layers-panel { display: none; max-height: 96px; overflow-y: auto; flex-wrap: wrap; gap: 5px; padding-top: 4px; }
     .layers-panel.open { display: flex; }
 
     /* Botón Principal AR */
     .ar-btn {
       position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(135deg, #e5b887, #c8915d); color: #111;
-      border: none; border-radius: 999px; padding: 13px 28px;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer; letter-spacing: 0.02em;
-      box-shadow: 0 10px 28px var(--accent-glow), 0 4px 12px rgba(0,0,0,0.45);
-      z-index: 14; white-space: nowrap;
+      background: var(--accent); color: #111; border: none; border-radius: 999px;
+      padding: 12px 26px; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 14; white-space: nowrap;
     }
     .ar-btn.hidden-in-game { display: none; }
 
-    /* Controles de Modo Videojuego (Joystick + Altura) */
+    /* Controles de Exploración (Joystick + Altura) */
     #game-controls { display: none; position: fixed; inset: 0; z-index: 14; pointer-events: none; }
     #game-controls.active { display: block; }
 
     #joystick-zone {
-      position: absolute; bottom: 26px; left: 24px;
-      width: 124px; height: 124px; border-radius: 50%;
-      background: rgba(15, 17, 21, 0.55); border: 2px solid rgba(255, 255, 255, 0.30);
+      position: absolute; bottom: 24px; left: 22px;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(15, 17, 21, 0.65); border: 2px solid rgba(255, 255, 255, 0.28);
       backdrop-filter: blur(8px); pointer-events: auto; touch-action: none;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
     #joystick-knob {
-      width: 48px; height: 48px; border-radius: 50%;
+      width: 46px; height: 46px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706);
-      border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.5); pointer-events: none;
+      border: 2px solid #fff; pointer-events: none;
     }
-    .joy-hint { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+    .joy-hint { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 0.68rem; color: #fff; white-space: nowrap; }
 
     #height-panel {
-      position: absolute; bottom: 26px; right: 18px;
-      background: var(--glass-strong); border: 1px solid var(--border);
-      backdrop-filter: blur(12px); border-radius: 16px; padding: 10px 12px;
-      display: flex; flex-direction: column; align-items: center; gap: 7px;
-      pointer-events: auto; width: 94px;
+      position: absolute; bottom: 24px; right: 16px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: auto; width: 96px;
     }
     #height-panel span { font-size: 0.68rem; color: var(--muted); }
     #height-readout { font-size: 0.85rem; font-weight: 700; color: var(--game); }
-    .h-btn { width: 100%; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .h-btn:active { background: var(--game); color: #111; }
+    .h-btn { width: 100%; padding: 6px 0; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .h-exit { width: 100%; padding: 6px 0; border-radius: 8px; border: none; background: #ef4444; color: #fff; font-weight: 700; font-size: 0.72rem; cursor: pointer; margin-top: 2px; }
 
     /* Hotspots */
     .hotspot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: var(--accent); cursor: pointer; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-    .hotspot-box { display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--glass-strong); border: 1px solid var(--border); backdrop-filter: blur(10px); color: #fff; padding: 8px 10px; border-radius: 10px; width: 190px; font-size: 0.75rem; text-align: left; pointer-events: none; }
+    .hotspot-box { display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(10px); color: #fff; padding: 8px 10px; border-radius: 10px; width: 200px; font-size: 0.75rem; text-align: left; pointer-events: none; }
     .hotspot:focus .hotspot-box, .hotspot:hover .hotspot-box { display: block; }
     .hotspot-box strong { display: block; color: var(--accent); margin-bottom: 2px; }
   </style>
 </head>
-<body class="env-atardecer">
-  <div class="vignette"></div>
+<body>
   <div id="crosshair"></div>
 
   <model-viewer
@@ -238,113 +208,94 @@
     ar-placement="floor"
     ar-scale="auto"
     camera-controls
-    auto-rotate-delay="4000"
-    rotation-per-second="6deg"
     min-camera-orbit="auto 15deg 0.01m"
     max-camera-orbit="auto 150deg auto"
     min-field-of-view="20deg"
     max-field-of-view="95deg"
     touch-action="pan-y"
-    shadow-intensity="1.35"
-    shadow-softness="0.65"
-    exposure="1.0"
-    tone-mapping="agx"
-    environment-image="https://modelviewer.dev/shared-assets/environments/spruit_sunrise_1k_HDR.hdr"
+    shadow-intensity="1.0"
+    exposure="1.05"
+    environment-image="neutral"
   >
     <div id="ar-lock-shield"></div>
 
     <!-- Barra Superior -->
     <div class="top-bar">
-      <div style="display:flex; gap:8px; align-items:center;">
-        <a href="./index.html" class="glass-pill" style="font-size:0.8rem;">←</a>
-        <div class="glass-pill brand-pill">
-          <strong id="p-nombre">Casa Residencial Río</strong>
-          <span id="p-ubicacion">Cancún, Q. Roo · ArqKAOS</span>
-        </div>
-      </div>
-
-      <div class="top-right">
-        <div class="env-switcher">
-          <button class="env-btn" id="env-dia" onclick="setAtmosfera('dia')">☀️ Día</button>
-          <button class="env-btn active" id="env-atardecer" onclick="setAtmosfera('atardecer')">🌅 Atardecer</button>
-          <button class="env-btn" id="env-noche" onclick="setAtmosfera('noche')">🌙 Noche</button>
-        </div>
-        <!-- Cambia el número 529980000000 por tu WhatsApp real -->
-        <a class="cta-venta" href="https://wa.me/529980000000?text=Hola%2C%20escane%C3%A9%20el%20recorrido%203D%20de%20Casa%20Residencial%20R%C3%ADo%20y%20me%20interesa%20recibir%20informaci%C3%B3n." target="_blank" rel="noopener">
-          💬 Me interesa
-        </a>
+      <a href="./index.html" class="pill">← Proyectos</a>
+      <div class="pill title-pill">
+        <strong id="p-nombre">Cargando...</strong>
+        <span id="p-ubicacion">Control de Obra BIM</span>
       </div>
     </div>
 
-    <div id="tour-banner"></div>
     <div id="ar-guide"></div>
 
-    <!-- Ficha BIM -->
+    <!-- Ficha BIM (Arquitectura, Estructura e Hidrosanitario) -->
     <div id="bim-card">
       <div class="bim-header">
-        <strong id="bim-titulo">Ficha BIM</strong>
+        <div>
+          <span id="bim-cat" class="bim-cat-badge">ELEMENTO BIM</span>
+          <strong id="bim-titulo">Ficha Técnica</strong>
+        </div>
         <button class="bim-close" onclick="cerrarFichaBim()">✕</button>
       </div>
       <div id="bim-body" class="bim-grid"></div>
     </div>
 
-    <!-- Controles Modo Juego -->
+    <!-- Controles de Exploración Manual -->
     <div id="game-controls">
       <div id="joystick-zone">
         <div id="joystick-knob"></div>
-        <div class="joy-hint">Mover (o WASD)</div>
+        <div class="joy-hint">Caminar (o WASD)</div>
       </div>
       <div id="height-panel">
         <span>Altura Visor</span>
         <div id="height-readout">1.60 m</div>
         <button class="h-btn" onclick="ajustarAltura(0.25)">▲ +25cm</button>
         <button class="h-btn" onclick="ajustarAltura(-0.25)">▼ -25cm</button>
-        <button class="h-exit" onclick="toggleModoJuego()">Salir Juego</button>
+        <button class="h-exit" onclick="toggleModoJuego()">Salir</button>
       </div>
     </div>
 
-    <!-- Dock Principal (Showroom Limpio + Drawer Técnico) -->
-    <div class="dock" id="main-dock">
-      <!-- Vistas rápidas de espacios -->
-      <div class="chips" id="camaras-bar"></div>
+    <!-- Panel Técnico de Obra -->
+    <div class="hud" id="main-hud">
+      <div class="chips" id="disciplinas-bar">
+        <span class="chips-label">Disciplina:</span>
+      </div>
 
-      <!-- Acciones principales de experiencia -->
+      <div class="chips" id="camaras-bar">
+        <span class="chips-label">Vistas:</span>
+      </div>
+
+      <div class="hud-row">
+        <label for="opacidad">Rayos X: <span id="opacidad-val">100%</span></label>
+        <input id="opacidad" type="range" min="10" max="100" value="100" />
+      </div>
+
+      <div class="hud-row">
+        <label for="slider-altura">Nivel (Y): <span id="altura-val">1.60 m</span></label>
+        <input id="slider-altura" type="range" min="-2.0" max="9.0" step="0.1" value="1.6" />
+      </div>
+
       <div class="chips">
-        <button class="chip" id="btn-tour" onclick="toggleTour()">▶ Tour Guiado</button>
-        <button class="chip game-btn" id="btn-juego" onclick="toggleModoJuego()">🎮 Explorar</button>
+        <button class="chip" id="btn-bim" onclick="toggleModoBim()">ℹ️ Info BIM</button>
+        <button class="chip game-btn" id="btn-juego" onclick="toggleModoJuego()">🕹️ Recorrer</button>
+        <button class="chip" id="btn-escala" onclick="toggleEscala()">Escala: Libre</button>
         <button class="chip" id="btn-bloqueo" onclick="toggleBloqueo()">🔓 Fijar AR</button>
-        <button class="chip" id="btn-tech" onclick="toggleTechDrawer()">⚙️ Obra / BIM</button>
+        <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas</button>
       </div>
 
-      <!-- Herramientas Técnicas (ocultas para compradores hasta que se toquen) -->
-      <div id="tech-drawer">
-        <div class="chips" id="disciplinas-bar"></div>
-        <div class="hud-row">
-          <label for="slider-altura">Altura (Y): <span id="altura-val">1.60 m</span></label>
-          <input id="slider-altura" type="range" min="-2.0" max="8.0" step="0.1" value="1.6" />
-        </div>
-        <div class="hud-row">
-          <label for="opacidad">Rayos X: <span id="opacidad-val">100%</span></label>
-          <input id="opacidad" type="range" min="10" max="100" value="100" />
-        </div>
-        <div class="chips">
-          <button class="chip" id="btn-bim" onclick="toggleModoBim()">ℹ️ Info BIM</button>
-          <button class="chip" id="btn-escala" onclick="toggleEscala()">Escala: Libre</button>
-          <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas</button>
-        </div>
-        <div id="layers-panel" class="layers-panel"></div>
-      </div>
+      <div id="layers-panel" class="layers-panel"></div>
     </div>
 
-    <button slot="ar-button" class="ar-btn" id="ar-btn">📱 Ver Casa en el Terreno (AR)</button>
+    <button slot="ar-button" class="ar-btn" id="ar-btn">Escanear Piso y Ver en AR (1:1)</button>
   </model-viewer>
 
   <script>
     const visor = document.getElementById('visor');
-    const mainDock = document.getElementById('main-dock');
+    const mainHud = document.getElementById('main-hud');
     const arBtn = document.getElementById('ar-btn');
     const gameControls = document.getElementById('game-controls');
-    const techDrawer = document.getElementById('tech-drawer');
     const sliderOpacidad = document.getElementById('opacidad');
     const opacidadVal = document.getElementById('opacidad-val');
     const sliderAltura = document.getElementById('slider-altura');
@@ -355,10 +306,9 @@
     const btnBloqueo = document.getElementById('btn-bloqueo');
     const btnEscala = document.getElementById('btn-escala');
     const btnBim = document.getElementById('btn-bim');
-    const btnTour = document.getElementById('btn-tour');
-    const tourBanner = document.getElementById('tour-banner');
     const arGuide = document.getElementById('ar-guide');
     const bimCard = document.getElementById('bim-card');
+    const bimCat = document.getElementById('bim-cat');
     const bimTitulo = document.getElementById('bim-titulo');
     const bimBody = document.getElementById('bim-body');
     const joyZone = document.getElementById('joystick-zone');
@@ -370,11 +320,6 @@
     let posicionBloqueada = false;
     let modoJuego = false;
     let modoBim = false;
-    let atmosferaActual = 'atardecer';
-    let camarasProyecto = [];
-    let tourActivo = false;
-    let tourTimer = null;
-    let tourIdx = 0;
     let guideTimer = null;
     let pointerDownPos = { x: 0, y: 0 };
 
@@ -406,7 +351,7 @@
       const proyecto = proyectos.find(p => p.id === id) || proyectos[0];
 
       document.getElementById('p-nombre').textContent = proyecto.nombre;
-      document.getElementById('p-ubicacion').textContent = `${proyecto.ubicacion} · ArqKAOS`;
+      document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
 
       const barra = document.getElementById('disciplinas-bar');
       if (proyecto.disciplinas.length > 1) {
@@ -418,6 +363,7 @@
             document.querySelectorAll('#disciplinas-bar .chip').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             visor.src = d.archivo;
+            cerrarFichaBim();
           };
           barra.appendChild(btn);
         });
@@ -426,17 +372,19 @@
       }
 
       const camBar = document.getElementById('camaras-bar');
-      camarasProyecto = proyecto.camaras || [
+      const camaras = proyecto.camaras || [
         { nombre: 'Exterior', target: 'auto', orbit: '45deg 75deg auto', fov: '45deg' }
       ];
-      camarasProyecto.forEach((c, idx) => {
+      camaras.forEach((c, idx) => {
         const btn = document.createElement('button');
         btn.className = 'chip' + (idx === 0 ? ' active' : '');
         btn.textContent = c.nombre;
         btn.onclick = () => {
-          detenerTour();
-          activarChipCamara(idx);
-          irACamara(c.target, c.orbit, c.fov);
+          document.querySelectorAll('#camaras-bar .chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          visor.cameraTarget = c.target;
+          visor.cameraOrbit = c.orbit;
+          visor.fieldOfView = c.fov || '45deg';
         };
         camBar.appendChild(btn);
       });
@@ -454,146 +402,14 @@
       });
     }
 
-    function activarChipCamara(idx) {
-      document.querySelectorAll('#camaras-bar .chip').forEach((b, i) => b.classList.toggle('active', i === idx));
-    }
-
-    function irACamara(target, orbit, fov = '45deg') {
-      visor.cameraTarget = target;
-      visor.cameraOrbit = orbit;
-      visor.fieldOfView = fov;
-    }
-
-    // --- MOTOR AUTO-PBR (Estilo Casa Residencial Río / Unreal) ---
-    function aplicarAutoPBR(mat, nombreLower) {
-      const pbr = mat.pbrMetallicRoughness;
-      if (!pbr) return;
-
-      // 1. Cristales, vidrios y barandales
-      if (/(vidrio|cristal|glass|cancel|ventana|mirror|espejo)/.test(nombreLower)) {
-        pbr.setRoughnessFactor(0.05);
-        pbr.setMetallicFactor(0.15);
-      }
-      // 2. Herrería negra, pérgola en V, aluminio y acero
-      else if (/(acero|metal|hierro|herreria|herrería|aluminio|negro|black|steel|iron|pergola|pérgola)/.test(nombreLower)) {
-        pbr.setMetallicFactor(0.82);
-        pbr.setRoughnessFactor(0.36);
-      }
-      // 3. Madera (parota, celosías, puertas, escalones)
-      else if (/(madera|wood|parota|cedro|roble|nogal|celosia|celosía|puerta|door|louver)/.test(nombreLower)) {
-        pbr.setMetallicFactor(0.0);
-        pbr.setRoughnessFactor(0.48);
-      }
-      // 4. Mármol pulido (baños, barras)
-      else if (/(marmol|mármol|marble|granito|cuarzo|porcelanato)/.test(nombreLower)) {
-        pbr.setMetallicFactor(0.0);
-        pbr.setRoughnessFactor(0.24);
-      }
-      // 5. Travertino y piedra natural
-      else if (/(travertino|travertine|piedra|stone|cantera)/.test(nombreLower)) {
-        pbr.setMetallicFactor(0.0);
-        pbr.setRoughnessFactor(0.65);
-      }
-      // 6. Concreto aparente, chukum, aplanados y muros (cero brillo plástico)
-      else if (/(concreto|concrete|chukum|muro|wall|yeso|aplanado|estuco|plaster|blanco|white|pintura|paint|losa|techo|plafon|plafón)/.test(nombreLower)) {
-        pbr.setMetallicFactor(0.0);
-        pbr.setRoughnessFactor(0.92);
-      }
-      // 7. Pisos generales (microcemento satinado suave)
-      else if (/(piso|floor|suelo|microcemento|terraza)/.test(nombreLower)) {
-        pbr.setMetallicFactor(0.0);
-        pbr.setRoughnessFactor(0.40);
-      }
-      // 8. Luminarias y tiras LED 3000K
-      if (/(luz|light|led|foco|spot|lamp|lámpara|emissive|iluminacion)/.test(nombreLower)) {
-        if (typeof mat.setEmissiveFactor === 'function') {
-          mat.setEmissiveFactor(atmosferaActual === 'noche' ? [1.0, 0.72, 0.42] : [0.45, 0.32, 0.18]);
-        }
-      }
-    }
-
-    // --- SELECTOR DE ATMÓSFERA (DÍA / ATARDECER / NOCHE) ---
-    function setAtmosfera(modo) {
-      atmosferaActual = modo;
-      document.body.classList.remove('env-dia', 'env-atardecer', 'env-noche');
-      document.body.classList.add(`env-${modo}`);
-
-      ['dia', 'atardecer', 'noche'].forEach(m => {
-        document.getElementById(`env-${m}`).classList.toggle('active', m === modo);
-      });
-
-      if (modo === 'dia') {
-        visor.setAttribute('environment-image', 'https://modelviewer.dev/shared-assets/environments/spruit_sunrise_1k_HDR.hdr');
-        visor.setAttribute('exposure', '1.20');
-        visor.setAttribute('shadow-intensity', '1.25');
-      } else if (modo === 'atardecer') {
-        visor.setAttribute('environment-image', 'https://modelviewer.dev/shared-assets/environments/spruit_sunrise_1k_HDR.hdr');
-        visor.setAttribute('exposure', '0.96');
-        visor.setAttribute('shadow-intensity', '1.45');
-      } else {
-        visor.setAttribute('environment-image', 'neutral');
-        visor.setAttribute('exposure', '0.48');
-        visor.setAttribute('shadow-intensity', '0.85');
-      }
-
-      // Actualizar brillo de luminarias 3000K según hora del día
-      estadoMateriales.forEach((st, mat) => {
-        const n = (mat.name || '').toLowerCase();
-        if (/(luz|light|led|foco|spot|lamp|lámpara|emissive|iluminacion)/.test(n)) {
-          if (typeof mat.setEmissiveFactor === 'function') {
-            mat.setEmissiveFactor(modo === 'noche' ? [1.0, 0.72, 0.42] : [0.45, 0.32, 0.18]);
-          }
-        }
-      });
-    }
-
-    // --- TOUR CINEMATOGRÁFICO GUIADO ---
-    function toggleTour() {
-      if (tourActivo) {
-        detenerTour();
-      } else {
-        iniciarTour();
-      }
-    }
-
-    function iniciarTour() {
-      if (!camarasProyecto.length) return;
-      tourActivo = true;
-      tourIdx = 0;
-      btnTour.classList.add('tour-on');
-      btnTour.textContent = '⏹ Detener Tour';
-      avanzarTour();
-    }
-
-    function avanzarTour() {
-      if (!tourActivo) return;
-      const cam = camarasProyecto[tourIdx];
-      activarChipCamara(tourIdx);
-      irACamara(cam.target, cam.orbit, cam.fov);
-      tourBanner.textContent = `Recorrido · ${cam.nombre}`;
-      tourBanner.classList.add('visible');
-
-      tourIdx = (tourIdx + 1) % camarasProyecto.length;
-      tourTimer = setTimeout(avanzarTour, 5000);
-    }
-
-    function detenerTour() {
-      tourActivo = false;
-      clearTimeout(tourTimer);
-      btnTour.classList.remove('tour-on');
-      btnTour.textContent = '▶ Tour Guiado';
-      tourBanner.classList.remove('visible');
-    }
-
-    // --- MODO VIDEOJUEGO ---
+    // --- MODO EXPLORACIÓN (JOYSTICK + ALTURA) ---
     function toggleModoJuego() {
-      detenerTour();
       if (modoBim) toggleModoBim();
       modoJuego = !modoJuego;
 
       document.body.classList.toggle('game-active', modoJuego);
       gameControls.classList.toggle('active', modoJuego);
-      mainDock.classList.toggle('hidden-in-game', modoJuego);
+      mainHud.classList.toggle('hidden-in-game', modoJuego);
       arBtn.classList.toggle('hidden-in-game', modoJuego);
 
       if (modoJuego) {
@@ -608,7 +424,7 @@
         visor.fieldOfView = '78deg';
         aplicarPosicionJugador();
         actualizarLecturasAltura();
-        mostrarGuia('🎮 Usa el joystick (o WASD) para caminar y arrastra para mirar en 360°.', 4000);
+        mostrarGuia('Usa el joystick (o WASD) para recorrer y arrastra para mirar en 360°.', 3500);
       } else {
         joyVec = { x: 0, y: 0 };
         visor.setAttribute('min-camera-orbit', 'auto 15deg 0.01m');
@@ -623,16 +439,14 @@
     function aplicarPosicionJugador() {
       visor.cameraTarget = `${playerPos.x.toFixed(3)}m ${playerPos.y.toFixed(3)}m ${playerPos.z.toFixed(3)}m`;
     }
-
     function actualizarLecturasAltura() {
       const txt = `${playerPos.y.toFixed(2)} m`;
       alturaVal.textContent = txt;
       heightReadout.textContent = txt;
       sliderAltura.value = playerPos.y.toFixed(1);
     }
-
     function ajustarAltura(delta) {
-      playerPos.y = Math.max(-2.0, Math.min(8.0, playerPos.y + delta));
+      playerPos.y = Math.max(-2.0, Math.min(9.0, playerPos.y + delta));
       actualizarLecturasAltura();
       aplicarPosicionJugador();
     }
@@ -650,22 +464,17 @@
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       const maxR = rect.width / 2 - 22;
-
-      let dx = clientX - cx;
-      let dy = clientY - cy;
+      let dx = clientX - cx, dy = clientY - cy;
       const dist = Math.hypot(dx, dy);
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
       joyVec.x = dx / maxR;
       joyVec.y = -(dy / maxR);
     }
 
     joyZone.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      joyActive = true; joyPointerId = e.pointerId;
-      joyZone.setPointerCapture(e.pointerId);
-      actualizarJoystick(e.clientX, e.clientY);
+      e.stopPropagation(); joyActive = true; joyPointerId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId); actualizarJoystick(e.clientX, e.clientY);
     });
     joyZone.addEventListener('pointermove', (e) => {
       if (!joyActive || e.pointerId !== joyPointerId) return;
@@ -686,15 +495,12 @@
     function loopJuego(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-
       if (modoJuego) {
-        let forward = joyVec.y;
-        let strafe = joyVec.x;
+        let forward = joyVec.y, strafe = joyVec.x;
         if (keysPressed['w'] || keysPressed['arrowup']) forward += 1;
         if (keysPressed['s'] || keysPressed['arrowdown']) forward -= 1;
         if (keysPressed['d'] || keysPressed['arrowright']) strafe += 1;
         if (keysPressed['a'] || keysPressed['arrowleft']) strafe -= 1;
-
         if (Math.abs(forward) > 0.05 || Math.abs(strafe) > 0.05) {
           const speed = 2.6;
           const theta = visor.getCameraOrbit().theta;
@@ -707,17 +513,12 @@
     }
     requestAnimationFrame(loopJuego);
 
-    // --- DRAWER TÉCNICO & BIM ---
-    function toggleTechDrawer() {
-      techDrawer.classList.toggle('open');
-      document.getElementById('btn-tech').classList.toggle('active');
-    }
-
+    // --- INSPECTOR BIM (ARQUITECTURA + ESTRUCTURA + HIDROSANITARIO) ---
     function toggleModoBim() {
       modoBim = !modoBim;
       btnBim.classList.toggle('bim-active', modoBim);
-      btnBim.textContent = modoBim ? 'ℹ️ Toca un muro...' : 'ℹ️ Info BIM';
-      if (modoBim) mostrarGuia('Modo BIM: toca cualquier muro, columna o losa para ver sus datos.');
+      btnBim.textContent = modoBim ? 'ℹ️ Toca un elemento...' : 'ℹ️ Info BIM';
+      if (modoBim) mostrarGuia('Modo BIM activo: toca un muro, columna, tubería o conexión para ver su Familia y Tipo.');
       else { arGuide.classList.remove('visible'); cerrarFichaBim(); }
     }
     function cerrarFichaBim() { bimCard.classList.remove('open'); }
@@ -738,45 +539,165 @@
       return null;
     }
 
+    function extraerPropsRecursivo(obj, destino, profundidad = 0) {
+      if (!obj || typeof obj !== 'object' || profundidad > 4) return;
+      Object.entries(obj).forEach(([k, v]) => {
+        if (['gltfExtensions', 'animations'].includes(k)) return;
+        if (v !== null && v !== undefined && v !== '' && typeof v !== 'object') {
+          if (!(k in destino)) destino[k] = String(v);
+        } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+          extraerPropsRecursivo(v, destino, profundidad + 1);
+        }
+      });
+    }
+
+    function buscarProp(props, regex) {
+      const clave = Object.keys(props).find(k => regex.test(k.trim().toLowerCase()));
+      return clave ? { key: clave, val: props[clave] } : null;
+    }
+
+    function parsearNombreRevit(nombre) {
+      let limpio = nombre.trim();
+      let revitId = '';
+      const idMatch = limpio.match(/\[(\d+)\]$/);
+      if (idMatch) {
+        revitId = idMatch[1];
+        limpio = limpio.replace(/\[\d+\]$/, '').trim();
+      }
+      limpio = limpio.replace(/(_\d+|\.\d{3})$/, '').trim();
+      if (limpio.includes(':')) {
+        const partes = limpio.split(':').map(p => p.trim()).filter(Boolean);
+        if (partes.length >= 2) {
+          return { familia: partes[0], tipo: partes.slice(1).join(' : '), revitId };
+        }
+      }
+      return { familia: '', tipo: limpio, revitId };
+    }
+
+    function clasificarElemento(categoria, familia, tipo) {
+      const ref = `${categoria} ${familia} ${tipo}`.toLowerCase();
+      // Hidrosanitario / MEP
+      if (/(tuber[ií]a|pipe|pvc|cpvc|ppr|cobre|hidr[aá]ulic|sanitari|pluvial|desag[uü]e)/.test(ref)) {
+        if (/(uni[oó]n|codo|tee|ye|reducci[oó]n|conexi[oó]n|fitting|accesorio|v[aá]lvula|valve)/.test(ref)) {
+          return { etiqueta: 'Conexión / Accesorio', esMep: true };
+        }
+        return { etiqueta: 'Tipo de Tubería', esMep: true };
+      }
+      if (/(uni[oó]n|codo|conexi[oó]n|fitting|v[aá]lvula|valve)/.test(ref)) return { etiqueta: 'Conexión Hidrosanitaria', esMep: true };
+      if (/(mueble|aparato|fixture|inodoro|wc|lavabo|tarja|regadera|coladera)/.test(ref)) return { etiqueta: 'Mueble Sanitario', esMep: true };
+      if (/(bomba|cisterna|tinaco|calentador|hidroneum|equipo mec[aá]nico|mechanical)/.test(ref)) return { etiqueta: 'Equipo Hidrosanitario', esMep: true };
+      // Arquitectura y Estructura
+      if (/(muro|wall)/.test(ref)) return { etiqueta: 'Tipo de Muro', esMep: false };
+      if (/(puerta|door|cancel|port[oó]n)/.test(ref)) return { etiqueta: 'Tipo de Puerta', esMep: false };
+      if (/(columna|pilar|castillo|column)/.test(ref)) return { etiqueta: 'Tipo de Columna', esMep: false };
+      if (/(trabe|viga|armaz[oó]n|framing|beam)/.test(ref)) return { etiqueta: 'Tipo de Trabe / Viga', esMep: false };
+      if (/(losa|suelo|floor|slab)/.test(ref)) return { etiqueta: 'Tipo de Losa / Piso', esMep: false };
+      if (/(ciment|zapata|foundation)/.test(ref)) return { etiqueta: 'Tipo de Cimentación', esMep: false };
+      if (/(ventana|window)/.test(ref)) return { etiqueta: 'Tipo de Ventana', esMep: false };
+      if (/(escalera|stair)/.test(ref)) return { etiqueta: 'Tipo de Escalera', esMep: false };
+      return { etiqueta: 'Tipo de Familia', esMep: false };
+    }
+
     function inspeccionarElementoBim(clientX, clientY) {
       const mat = visor.materialFromPoint(clientX, clientY);
       const hitPos = visor.positionAndNormalFromPoint(clientX, clientY);
-      if (!mat && !hitPos) { mostrarGuia('Toca directamente sobre un elemento del modelo.', 2500); return; }
+      if (!mat && !hitPos) {
+        mostrarGuia('Toca directamente sobre un muro, columna, tubería o conexión.', 2500);
+        return;
+      }
 
       const meshInfo = obtenerMeshEnPunto(clientX, clientY);
       const props = {};
-      let nombreElemento = '';
+      const cadenaNombres = [];
 
-      if (meshInfo) {
-        nombreElemento = meshInfo.name || meshInfo.parent?.name || '';
-        [meshInfo.parent?.userData, meshInfo.userData].forEach(src => {
-          if (src && typeof src === 'object') {
-            Object.entries(src).forEach(([k, v]) => {
-              if (v !== null && v !== undefined && v !== '' && typeof v !== 'object') props[k] = v;
-              else if (v && typeof v === 'object' && !Array.isArray(v)) {
-                Object.entries(v).forEach(([sk, sv]) => {
-                  if (sv !== null && sv !== undefined && sv !== '' && typeof sv !== 'object') props[sk] = sv;
-                });
-              }
-            });
-          }
-        });
+      let curr = meshInfo;
+      let pasos = 0;
+      while (curr && pasos < 10) {
+        if (curr.name && !['scene', 'root', 'model', 'auxscene', 'object_0'].includes(curr.name.toLowerCase())) {
+          cadenaNombres.push(curr.name);
+        }
+        extraerPropsRecursivo(curr.userData, props);
+        curr = curr.parent;
+        pasos++;
       }
 
-      bimTitulo.textContent = props.Type || props.Tipo || props.Family || nombreElemento || 'Elemento BIM';
-      bimBody.innerHTML = '';
-      const filas = [];
-      if (nombreElemento) filas.push(['Elemento', nombreElemento]);
-      if (mat?.name) filas.push(['Material / Capa', mat.name]);
-      if (hitPos?.position) filas.push(['Nivel aprox. (Y)', `${hitPos.position.y.toFixed(2)} m`]);
-      Object.entries(props).forEach(([k, v]) => { if (!['gltfExtensions', 'name'].includes(k)) filas.push([k, String(v)]); });
+      // Parámetros BIM generales y específicos de Hidrosanitario (Revit ES/EN)
+      const pCat = buscarProp(props, /^(category|categor[ií]a|ost_category)$/);
+      const pFam = buscarProp(props, /^(family|familia|family name|nombre de familia)$/);
+      const pTipo = buscarProp(props, /^(type|tipo|type name|nombre de tipo|family and type|familia y tipo|symbol|s[ií]mbolo)$/);
+      const pId = buscarProp(props, /^(elementid|element id|revitid|id|uniqueid)$/);
+      const pMarca = buscarProp(props, /^(mark|marca|type mark|marca de tipo)$/);
+      const pSistema = buscarProp(props, /^(system type|tipo de sistema|system name|nombre de sistema|system classification|clasificaci[oó]n de sistema)$/);
+      const pDiam = buscarProp(props, /^(diameter|di[aá]metro|size|tama[ñn]o|nominal diameter|di[aá]metro nominal)$/);
+      const pPend = buscarProp(props, /^(slope|pendiente)$/);
+      const pNivel = buscarProp(props, /^(level|nivel|reference level|nivel de referencia)$/);
 
-      filas.forEach(([k, v]) => {
+      let categoria = pCat ? pCat.val : '';
+      let familia = pFam ? pFam.val : '';
+      let tipo = pTipo ? pTipo.val : '';
+      let revitId = pId ? pId.val : '';
+
+      const nombreRevit = cadenaNombres.find(n => n.includes(':') || /\[\d+\]/.test(n)) || cadenaNombres[0] || '';
+      if (nombreRevit) {
+        const parsed = parsearNombreRevit(nombreRevit);
+        if (!familia && parsed.familia) familia = parsed.familia;
+        if (!tipo && parsed.tipo) tipo = parsed.tipo;
+        if (!revitId && parsed.revitId) revitId = parsed.revitId;
+      }
+
+      if (tipo && tipo.includes(':') && !familia) {
+        const sp = tipo.split(':').map(s => s.trim());
+        familia = sp[0];
+        tipo = sp.slice(1).join(' : ');
+      }
+
+      const { etiqueta, esMep } = clasificarElemento(categoria, familia, tipo);
+      const tieneDatosBim = Boolean(familia || tipo || categoria || pSistema || pDiam);
+
+      bimCat.textContent = (categoria || etiqueta.replace('Tipo de ', '')).toUpperCase();
+      bimCat.classList.toggle('mep', esMep);
+      bimTitulo.textContent = tipo || familia || mat?.name || 'Elemento sin datos BIM';
+      bimBody.innerHTML = '';
+
+      const agregarFila = (k, v, estilo = '') => {
         const row = document.createElement('div');
-        row.className = 'bim-row';
+        row.className = 'bim-row' + (estilo ? ` ${estilo}` : '');
         row.innerHTML = `<span class="bim-key">${k}</span><span class="bim-val">${v}</span>`;
         bimBody.appendChild(row);
-      });
+      };
+
+      // 1. Identificación principal
+      if (tipo) agregarFila(etiqueta, tipo, esMep ? 'mep-highlight' : 'highlight');
+      if (familia) agregarFila('Familia', familia, !tipo ? 'highlight' : '');
+      if (pSistema) agregarFila('Sistema', pSistema.val, 'mep-highlight');
+      if (pDiam) agregarFila('Diámetro / Tamaño', pDiam.val, 'mep-highlight');
+      if (pPend) agregarFila('Pendiente', pPend.val, 'mep-highlight');
+      if (categoria) agregarFila('Categoría', categoria);
+      if (pNivel) agregarFila('Nivel Revit', pNivel.val);
+      if (pMarca) agregarFila('Marca', pMarca.val);
+      if (revitId) agregarFila('ID Revit', revitId);
+      if (mat?.name) agregarFila('Material', mat.name);
+      if (hitPos?.position) agregarFila('Elevación aprox. (Y)', `${hitPos.position.y.toFixed(2)} m`);
+
+      // 2. Parámetros adicionales
+      const clavesUsadas = new Set([pCat?.key, pFam?.key, pTipo?.key, pId?.key, pMarca?.key, pSistema?.key, pDiam?.key, pPend?.key, pNivel?.key, 'name'].filter(Boolean));
+      const extras = Object.entries(props).filter(([k]) => !clavesUsadas.has(k));
+
+      if (extras.length > 0) {
+        const lbl = document.createElement('div');
+        lbl.className = 'bim-section-label';
+        lbl.textContent = 'Parámetros adicionales';
+        bimBody.appendChild(lbl);
+        extras.slice(0, 12).forEach(([k, v]) => agregarFila(k, v));
+      }
+
+      if (!tieneDatosBim) {
+        const nota = document.createElement('div');
+        nota.className = 'bim-note';
+        nota.textContent = '⚠️ Este .glb no trae propiedades BIM. En Revit (Leia), activa "Export Prop" en la sección Data y apaga "Relocate to 0" para mantener la alineación entre disciplinas.';
+        bimBody.appendChild(nota);
+      }
+
       bimCard.classList.add('open');
     }
 
@@ -789,7 +710,7 @@
     visor.addEventListener('ar-status', (event) => {
       const status = event.detail.status;
       if (status === 'session-started') mostrarGuia('Mueve el celular apuntando al piso para detectar el terreno...');
-      else if (status === 'object-placed') mostrarGuia('Ajusta la casa y toca "🔓 Fijar AR" para caminar alrededor.');
+      else if (status === 'object-placed') mostrarGuia('Ajusta posición/escala y toca "🔓 Fijar AR" para caminar alrededor.');
       else { arGuide.classList.remove('visible'); if (posicionBloqueada) toggleBloqueo(); }
     });
 
@@ -800,9 +721,6 @@
 
       materiales.forEach((mat, index) => {
         const nombre = mat.name || `Capa ${index + 1}`;
-        // Potenciar acabado PBR automáticamente según el nombre del material
-        aplicarAutoPBR(mat, nombre.toLowerCase());
-
         const origColor = [...mat.pbrMetallicRoughness.baseColorFactor];
         const origAlpha = mat.getAlphaMode();
         estadoMateriales.set(mat, { origColor, origAlpha, visible: true });
@@ -860,12 +778,12 @@
         visor.setAttribute('ar-scale', 'fixed');
         btnBloqueo.textContent = '🔒 Fija';
         btnBloqueo.classList.add('locked');
-        mostrarGuia('Casa fija en el terreno. Camina alrededor para verla como real.');
+        mostrarGuia('Modelo fijo en el terreno. Ya puedes caminar alrededor sin moverlo.');
       } else {
         visor.setAttribute('ar-scale', escalaFija ? 'fixed' : 'auto');
         btnBloqueo.textContent = '🔓 Fijar AR';
         btnBloqueo.classList.remove('locked');
-        mostrarGuia('Desbloqueada: ya puedes ajustar posición o escala.', 2500);
+        mostrarGuia('Desbloqueado: ya puedes ajustar posición o escala.', 2500);
       }
     }
 
