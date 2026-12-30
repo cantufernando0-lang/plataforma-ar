@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma WebAR | Control de Obra</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #d4a373;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1.25rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }
+    header h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
+    header p { color: var(--muted); margin-top: 0.4rem; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.5rem; backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .tag { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+    .card h2 { font-size: 1.2rem; font-weight: 600; }
+    .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.45; flex-grow: 1; }
+    .actions { display: flex; gap: 0.65rem; margin-top: 0.5rem; }
+    .btn {
+      flex: 1; padding: 0.7rem 1rem; border-radius: 10px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; text-align: center; text-decoration: none; transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    .btn:hover { opacity: 0.88; }
+
+    /* Modal QR */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+    }
+    .modal.active { display: flex; }
+    .modal-box {
+      background: #181b21; border: 1px solid var(--border); border-radius: 18px;
+      padding: 1.75rem; max-width: 360px; width: 100%; text-align: center;
+    }
+    .modal-box h3 { margin-bottom: 0.35rem; font-size: 1.15rem; }
+    .modal-box p { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.25rem; word-break: break-all; }
+    #qr-container {
+      background: #fff; padding: 16px; border-radius: 12px; display: inline-block; margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Plataforma WebAR — Proyectos BIM</h1>
+      <p>Escanea el código QR en obra para visualizar modelos 3D a escala real 1:1 sin instalar apps.</p>
+    </header>
+    <main id="grid" class="grid"></main>
+  </div>
+
+  <!-- Modal Generador de QR -->
+  <div id="qr-modal" class="modal" onclick="if(event.target === this) cerrarQR()">
+    <div class="modal-box">
+      <h3 id="qr-title">Código QR</h3>
+      <p id="qr-url"></p>
+      <div id="qr-container"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="descargarQR()">Descargar PNG</button>
+        <button class="btn" onclick="cerrarQR()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let qrActualId = '';
+
+    async function cargarProyectos() {
+      const res = await fetch('./proyectos.json', { cache: 'no-store' });
+      const proyectos = await res.json();
+      const grid = document.getElementById('grid');
+
+      proyectos.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <span class="tag">${p.ubicacion} · ${p.disciplinas.length} disciplina(s)</span>
+          <h2>${p.nombre}</h2>
+          <p>${p.descripcion}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="./visor.html?id=${encodeURIComponent(p.id)}">Abrir Visor AR</a>
+            <button class="btn" onclick="abrirQR('${p.id}', '${p.nombre.replace(/'/g, "\\'")}')">Código QR</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirQR(id, nombre) {
+      qrActualId = id;
+      const baseUrl = window.location.href.replace(/index\.html.*$/, '').replace(/\/$/, '');
+      const urlVisor = `${baseUrl}/visor.html?id=${encodeURIComponent(id)}`;
+
+      document.getElementById('qr-title').textContent = nombre;
+      document.getElementById('qr-url').textContent = urlVisor;
+
+      const cont = document.getElementById('qr-container');
+      cont.innerHTML = '';
+      new QRCode(cont, { text: urlVisor, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.H });
+      document.getElementById('qr-modal').classList.add('active');
+    }
+
+    function descargarQR() {
+      const canvas = document.querySelector('#qr-container canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = `QR-${qrActualId}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function cerrarQR() {
+      document.getElementById('qr-modal').classList.remove('active');
+    }
+
+    cargarProyectos();
+  </script>
+</body>
+</html>

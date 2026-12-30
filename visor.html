@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor WebAR 1:1</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --glass: rgba(18, 20, 26, 0.78);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #d4a373;
+      --text: #f3f4f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body, html { width: 100%; height: 100%; background: #0f1115; overflow: hidden; color: var(--text); }
+
+    model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+
+    /* Barra superior */
+    .top-bar {
+      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
+    .pill {
+      pointer-events: auto; background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); border-radius: 12px; padding: 8px 14px;
+      font-size: 0.85rem; color: var(--text); text-decoration: none;
+    }
+    .title-pill strong { display: block; font-size: 0.92rem; }
+    .title-pill span { font-size: 0.75rem; color: #9ca3af; }
+
+    /* Panel de herramientas (Rayos X, Capas, Escala) */
+    .hud {
+      position: absolute; bottom: 84px; left: 14px; right: 14px; z-index: 10;
+      max-width: 420px; margin: 0 auto;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); border-radius: 16px; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.8rem; }
+    .hud-row label { color: #d1d5db; white-space: nowrap; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+
+    /* Botón nativo de Realidad Aumentada */
+    .ar-btn {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #111; border: none; border-radius: 999px;
+      padding: 13px 26px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 11; white-space: nowrap;
+    }
+
+    /* Hotspots / Pines técnicos */
+    .hotspot {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff;
+      background: var(--accent); cursor: pointer; position: relative;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .hotspot-box {
+      display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+      background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(10px);
+      color: var(--text); padding: 8px 10px; border-radius: 10px; width: 190px;
+      font-size: 0.75rem; text-align: left; pointer-events: none;
+    }
+    .hotspot:focus .hotspot-box, .hotspot:hover .hotspot-box { display: block; }
+    .hotspot-box strong { display: block; color: var(--accent); margin-bottom: 2px; }
+
+    /* Drawer de materiales/capas */
+    .layers-panel {
+      display: none; max-height: 120px; overflow-y: auto; border-top: 1px solid var(--border);
+      padding-top: 8px; flex-wrap: wrap; gap: 6px;
+    }
+    .layers-panel.open { display: flex; }
+  </style>
+</head>
+<body>
+  <model-viewer
+    id="visor"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-scale="fixed"
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="1"
+    exposure="1"
+    environment-image="neutral"
+  >
+    <!-- Barra superior -->
+    <div class="top-bar">
+      <a href="./index.html" class="pill">← Proyectos</a>
+      <div class="pill title-pill">
+        <strong id="p-nombre">Cargando...</strong>
+        <span id="p-ubicacion"></span>
+      </div>
+    </div>
+
+    <!-- Controles técnicos (funcionan en 3D y en WebXR) -->
+    <div class="hud">
+      <div class="chips" id="disciplinas-bar"></div>
+
+      <div class="hud-row">
+        <label for="opacidad">Rayos X: <span id="opacidad-val">100%</span></label>
+        <input id="opacidad" type="range" min="10" max="100" value="100" />
+      </div>
+
+      <div class="hud-row">
+        <button class="chip active" id="btn-escala" onclick="toggleEscala()">Escala: 1:1 Obra</button>
+        <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas / Materiales</button>
+      </div>
+
+      <div id="layers-panel" class="layers-panel"></div>
+    </div>
+
+    <button slot="ar-button" class="ar-btn">Ver en Realidad Aumentada (1:1)</button>
+  </model-viewer>
+
+  <script>
+    const visor = document.getElementById('visor');
+    const sliderOpacidad = document.getElementById('opacidad');
+    const opacidadVal = document.getElementById('opacidad-val');
+    const layersPanel = document.getElementById('layers-panel');
+
+    let estadoMateriales = new Map();
+    let opacidadGlobal = 1.0;
+    let escalaFija = true;
+
+    async function iniciar() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      const res = await fetch('./proyectos.json', { cache: 'no-store' });
+      const proyectos = await res.json();
+      const proyecto = proyectos.find(p => p.id === id) || proyectos[0];
+
+      document.getElementById('p-nombre').textContent = proyecto.nombre;
+      document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
+
+      // Botones de disciplinas (.glb separados)
+      const barra = document.getElementById('disciplinas-bar');
+      proyecto.disciplinas.forEach((d, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (idx === 0 ? ' active' : '');
+        btn.textContent = d.nombre;
+        btn.onclick = () => {
+          document.querySelectorAll('#disciplinas-bar .chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          visor.src = d.archivo;
+        };
+        barra.appendChild(btn);
+      });
+
+      // Cargar primera disciplina
+      visor.src = proyecto.disciplinas[0].archivo;
+
+      // Pines / Hotspots
+      (proyecto.hotspots || []).forEach((h, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'hotspot';
+        btn.slot = `hotspot-${i}`;
+        btn.dataset.position = h.pos;
+        btn.dataset.normal = h.normal;
+        btn.innerHTML = `<div class="hotspot-box"><strong>${h.titulo}</strong>${h.detalle}</div>`;
+        visor.appendChild(btn);
+      });
+    }
+
+    // Al cargar el .glb, leer sus materiales para Rayos X y apagado de capas
+    visor.addEventListener('load', () => {
+      estadoMateriales.clear();
+      layersPanel.innerHTML = '';
+      const materiales = visor.model?.materials || [];
+
+      materiales.forEach((mat, index) => {
+        const nombre = mat.name || `Capa ${index + 1}`;
+        const origColor = [...mat.pbrMetallicRoughness.baseColorFactor];
+        const origAlpha = mat.getAlphaMode();
+        estadoMateriales.set(mat, { origColor, origAlpha, visible: true });
+
+        const chip = document.createElement('button');
+        chip.className = 'chip active';
+        chip.textContent = nombre;
+        chip.onclick = () => {
+          const st = estadoMateriales.get(mat);
+          st.visible = !st.visible;
+          chip.classList.toggle('active', st.visible);
+          aplicarEstilosMateriales();
+        };
+        layersPanel.appendChild(chip);
+      });
+
+      aplicarEstilosMateriales();
+    });
+
+    function aplicarEstilosMateriales() {
+      estadoMateriales.forEach((st, mat) => {
+        const [r, g, b] = st.origColor;
+        if (!st.visible) {
+          mat.setAlphaMode('BLEND');
+          mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 0]);
+        } else if (opacidadGlobal < 0.99) {
+          mat.setAlphaMode('BLEND');
+          mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidadGlobal]);
+        } else {
+          mat.setAlphaMode(st.origAlpha);
+          mat.pbrMetallicRoughness.setBaseColorFactor(st.origColor);
+        }
+      });
+    }
+
+    sliderOpacidad.addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      opacidadVal.textContent = `${pct}%`;
+      opacidadGlobal = pct / 100;
+      aplicarEstilosMateriales();
+    });
+
+    function toggleEscala() {
+      escalaFija = !escalaFija;
+      visor.setAttribute('ar-scale', escalaFija ? 'fixed' : 'auto');
+      const btn = document.getElementById('btn-escala');
+      btn.textContent = escalaFija ? 'Escala: 1:1 Obra' : 'Escala: Maqueta Libre';
+      btn.classList.toggle('active', escalaFija);
+    }
+
+    function togglePanelCapas() {
+      layersPanel.classList.toggle('open');
+      document.getElementById('btn-capas').classList.toggle('active');
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>

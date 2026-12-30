@@ -1,0 +1,42 @@
+[
+  {
+    "id": "demo-prueba",
+    "nombre": "Modelo de Prueba (Validación AR)",
+    "ubicacion": "Prueba en sitio",
+    "descripcion": "Modelo ligero en línea para verificar cámara, escala 1:1 y rayos X antes de probar tu .glb de Revit.",
+    "disciplinas": [
+      {
+        "nombre": "Arquitectura",
+        "archivo": "https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+      }
+    ],
+    "hotspots": [
+      {
+        "titulo": "Punto de Control 01",
+        "detalle": "Verificar nivel de piso terminado (+0.00) y plomo de muro.",
+        "pos": "0 1.2 0.2",
+        "normal": "0 0 1"
+      }
+    ]
+  },
+  {
+    "id": "casa-rio",
+    "nombre": "Casa Residencial Río",
+    "ubicacion": "Cancún, Q. Roo",
+    "descripcion": "Modelo arquitectónico exportado desde Revit para revisión en obra 1:1.",
+    "disciplinas": [
+      {
+        "nombre": "Arquitectura",
+        "archivo": "./modelos/casa-rio.glb"
+      }
+    ],
+    "hotspots": [
+      {
+        "titulo": "Salida Hidráulica",
+        "detalle": "No ranurar elementos estructurales. Verificar altura a 0.60 m.",
+        "pos": "1.5 0.6 0.0",
+        "normal": "0 1 0"
+      }
+    ]
+  }
+]
