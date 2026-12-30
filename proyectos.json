@@ -29,13 +29,17 @@
   },
   {
     "id": "casa-rio",
-    "nombre": "Casa Residencial Río",
+    "nombre": "Casa Residencial Río — Arquitectura",
     "ubicacion": "Cancún, Q. Roo",
     "descripcion": "Modelo arquitectónico exportado desde Revit para revisión en obra 1:1 y recorrido interior.",
     "disciplinas": [
       {
         "nombre": "Arquitectura",
         "archivo": "./modelos/casa-rio.glb"
+      },
+      {
+        "nombre": "Estructura",
+        "archivo": "./modelos/casa-rio-estructura.glb"
       }
     ],
     "camaras": [
@@ -69,6 +73,50 @@
         "titulo": "Salida Hidráulica",
         "detalle": "No ranurar elementos estructurales. Verificar altura a 0.60 m.",
         "pos": "1.5 0.6 0.0",
+        "normal": "0 1 0"
+      }
+    ]
+  },
+  {
+    "id": "casa-rio-estructura",
+    "nombre": "Casa Residencial Río — Estructura",
+    "ubicacion": "Cancún, Q. Roo",
+    "descripcion": "Modelo estructural (cimentación, castillos, columnas, trabes y losas) con ficha BIM para supervisión en obra.",
+    "disciplinas": [
+      {
+        "nombre": "Estructura",
+        "archivo": "./modelos/casa-rio-estructura.glb"
+      },
+      {
+        "nombre": "Arquitectura",
+        "archivo": "./modelos/casa-rio.glb"
+      }
+    ],
+    "camaras": [
+      {
+        "nombre": "Exterior",
+        "target": "auto",
+        "orbit": "45deg 75deg auto",
+        "fov": "45deg"
+      },
+      {
+        "nombre": "Planta Baja",
+        "target": "0m 1.6m 0m",
+        "orbit": "0deg 90deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Planta Alta",
+        "target": "0m 4.5m 0m",
+        "orbit": "45deg 90deg 0.05m",
+        "fov": "78deg"
+      }
+    ],
+    "hotspots": [
+      {
+        "titulo": "Control Estructural",
+        "detalle": "Prohibido ranurar o ahogar tuberías en columnas, trabes y castillos.",
+        "pos": "0 1.5 0",
         "normal": "0 1 0"
       }
     ]
