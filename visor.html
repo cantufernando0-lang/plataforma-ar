@@ -118,7 +118,7 @@
     }
     .bim-note { font-size: 0.71rem; color: #d4a373; margin-top: 7px; line-height: 1.4; }
 
-    /* Panel Técnico Principal (siempre accesible en obra) */
+    /* Panel Técnico Principal */
     .hud {
       position: absolute; bottom: 76px; left: 12px; right: 12px; z-index: 14;
       max-width: 520px; margin: 0 auto;
@@ -144,7 +144,9 @@
     .chip.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
     .chip.locked { background: var(--locked); color: #052e16; border-color: var(--locked); font-weight: 700; }
     .chip.bim-active { background: var(--bim); color: #fff; border-color: var(--bim); font-weight: 700; }
+    .chip.mep-active { background: var(--mep); color: #082f49; border-color: var(--mep); font-weight: 700; }
     .chip.game-btn { background: var(--game); color: #111; border-color: var(--game); font-weight: 700; }
+    .chip.mep-tag { border-color: rgba(14, 165, 233, 0.7); }
 
     .layers-panel {
       display: none; max-height: 100px; overflow-y: auto; border-top: 1px solid var(--border);
@@ -161,7 +163,7 @@
     }
     .ar-btn.hidden-in-game { display: none; }
 
-    /* Controles de Exploración (Joystick + Altura) */
+    /* Controles de Exploración */
     #game-controls { display: none; position: fixed; inset: 0; z-index: 14; pointer-events: none; }
     #game-controls.active { display: block; }
 
@@ -230,7 +232,7 @@
 
     <div id="ar-guide"></div>
 
-    <!-- Ficha BIM (Arquitectura, Estructura e Hidrosanitario) -->
+    <!-- Ficha BIM -->
     <div id="bim-card">
       <div class="bim-header">
         <div>
@@ -268,8 +270,8 @@
       </div>
 
       <div class="hud-row">
-        <label for="opacidad">Rayos X: <span id="opacidad-val">100%</span></label>
-        <input id="opacidad" type="range" min="10" max="100" value="100" />
+        <label for="opacidad" id="opacidad-label">Rayos X: <span id="opacidad-val">100%</span></label>
+        <input id="opacidad" type="range" min="8" max="100" value="100" />
       </div>
 
       <div class="hud-row">
@@ -278,6 +280,7 @@
       </div>
 
       <div class="chips">
+        <button class="chip" id="btn-mep-xray" onclick="toggleArqTransparente()">🩻 Ver Tuberías</button>
         <button class="chip" id="btn-bim" onclick="toggleModoBim()">ℹ️ Info BIM</button>
         <button class="chip game-btn" id="btn-juego" onclick="toggleModoJuego()">🕹️ Recorrer</button>
         <button class="chip" id="btn-escala" onclick="toggleEscala()">Escala: Libre</button>
@@ -298,6 +301,7 @@
     const gameControls = document.getElementById('game-controls');
     const sliderOpacidad = document.getElementById('opacidad');
     const opacidadVal = document.getElementById('opacidad-val');
+    const opacidadLabel = document.getElementById('opacidad-label');
     const sliderAltura = document.getElementById('slider-altura');
     const alturaVal = document.getElementById('altura-val');
     const heightReadout = document.getElementById('height-readout');
@@ -306,6 +310,7 @@
     const btnBloqueo = document.getElementById('btn-bloqueo');
     const btnEscala = document.getElementById('btn-escala');
     const btnBim = document.getElementById('btn-bim');
+    const btnMepXray = document.getElementById('btn-mep-xray');
     const arGuide = document.getElementById('ar-guide');
     const bimCard = document.getElementById('bim-card');
     const bimCat = document.getElementById('bim-cat');
@@ -316,6 +321,7 @@
 
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
+    let soloArqTransparente = false; // Cuando es true, solo la arquitectura se vuelve transparente y las tuberías quedan 100% sólidas
     let escalaFija = false;
     let posicionBloqueada = false;
     let modoJuego = false;
@@ -328,6 +334,12 @@
     let keysPressed = {};
     let joyActive = false;
     let joyPointerId = null;
+
+    // Detecta si un material pertenece a instalaciones hidrosanitarias / MEP
+    function esMaterialMep(nombre) {
+      const n = (nombre || '').toLowerCase();
+      return /(pvc|cpvc|ppr|tubo|tuber[ií]a|pipe|cobre|copper|hidr[aá]ul|sanitar|pluvial|agua|water|drenaje|drain|desag[uü]e|v[aá]lvula|valve|bomba|cisterna|tinaco|calentador|fr[ií]a|caliente|ventila|gas|mep|conexi[oó]n|fitting|codo|tee|inodoro|lavabo|tarja|regadera|coladera|azul|rojo|verde|naranja|amarillo|cyan|blue|red|green|orange|yellow)/.test(n);
+    }
 
     function mostrarGuia(texto, duracionMs = 0) {
       clearTimeout(guideTimer);
@@ -342,6 +354,28 @@
       }, { passive: false });
     });
 
+    function activarModoVerTuberias(activar) {
+      soloArqTransparente = activar;
+      btnMepXray.classList.toggle('mep-active', activar);
+      btnMepXray.textContent = activar ? '🩻 Arq. Fantasma: ON' : '🩻 Ver Tuberías';
+
+      if (activar) {
+        opacidadGlobal = 0.18;
+        sliderOpacidad.value = 18;
+        opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">18%</span>';
+        mostrarGuia('Arquitectura en transparencia (18%). Las tuberías MEP permanecen 100% sólidas.', 4000);
+      } else {
+        opacidadGlobal = 1.0;
+        sliderOpacidad.value = 100;
+        opacidadLabel.innerHTML = 'Rayos X: <span id="opacidad-val">100%</span>';
+      }
+      aplicarEstilosMateriales();
+    }
+
+    function toggleArqTransparente() {
+      activarModoVerTuberias(!soloArqTransparente);
+    }
+
     async function iniciar() {
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
@@ -352,6 +386,16 @@
 
       document.getElementById('p-nombre').textContent = proyecto.nombre;
       document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
+
+      // Si entramos directo al proyecto Hidrosanitario, activar transparencia de arquitectura automáticamente
+      if ((proyecto.id || '').toLowerCase().includes('hidrosanitario')) {
+        soloArqTransparente = true;
+        opacidadGlobal = 0.18;
+        sliderOpacidad.value = 18;
+        btnMepXray.classList.add('mep-active');
+        btnMepXray.textContent = '🩻 Arq. Fantasma: ON';
+        opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">18%</span>';
+      }
 
       const barra = document.getElementById('disciplinas-bar');
       if (proyecto.disciplinas.length > 1) {
@@ -364,6 +408,12 @@
             btn.classList.add('active');
             visor.src = d.archivo;
             cerrarFichaBim();
+            // Activar transparencia automática si cambia a Hidrosanitario, restaurar si cambia a Arquitectura
+            if (d.nombre.toLowerCase().includes('hidrosanitario')) {
+              activarModoVerTuberias(true);
+            } else if (soloArqTransparente) {
+              activarModoVerTuberias(false);
+            }
           };
           barra.appendChild(btn);
         });
@@ -513,7 +563,7 @@
     }
     requestAnimationFrame(loopJuego);
 
-    // --- INSPECTOR BIM (ARQUITECTURA + ESTRUCTURA + HIDROSANITARIO) ---
+    // --- INSPECTOR BIM ---
     function toggleModoBim() {
       modoBim = !modoBim;
       btnBim.classList.toggle('bim-active', modoBim);
@@ -576,7 +626,6 @@
 
     function clasificarElemento(categoria, familia, tipo) {
       const ref = `${categoria} ${familia} ${tipo}`.toLowerCase();
-      // Hidrosanitario / MEP
       if (/(tuber[ií]a|pipe|pvc|cpvc|ppr|cobre|hidr[aá]ulic|sanitari|pluvial|desag[uü]e)/.test(ref)) {
         if (/(uni[oó]n|codo|tee|ye|reducci[oó]n|conexi[oó]n|fitting|accesorio|v[aá]lvula|valve)/.test(ref)) {
           return { etiqueta: 'Conexión / Accesorio', esMep: true };
@@ -586,7 +635,6 @@
       if (/(uni[oó]n|codo|conexi[oó]n|fitting|v[aá]lvula|valve)/.test(ref)) return { etiqueta: 'Conexión Hidrosanitaria', esMep: true };
       if (/(mueble|aparato|fixture|inodoro|wc|lavabo|tarja|regadera|coladera)/.test(ref)) return { etiqueta: 'Mueble Sanitario', esMep: true };
       if (/(bomba|cisterna|tinaco|calentador|hidroneum|equipo mec[aá]nico|mechanical)/.test(ref)) return { etiqueta: 'Equipo Hidrosanitario', esMep: true };
-      // Arquitectura y Estructura
       if (/(muro|wall)/.test(ref)) return { etiqueta: 'Tipo de Muro', esMep: false };
       if (/(puerta|door|cancel|port[oó]n)/.test(ref)) return { etiqueta: 'Tipo de Puerta', esMep: false };
       if (/(columna|pilar|castillo|column)/.test(ref)) return { etiqueta: 'Tipo de Columna', esMep: false };
@@ -621,7 +669,6 @@
         pasos++;
       }
 
-      // Parámetros BIM generales y específicos de Hidrosanitario (Revit ES/EN)
       const pCat = buscarProp(props, /^(category|categor[ií]a|ost_category)$/);
       const pFam = buscarProp(props, /^(family|familia|family name|nombre de familia)$/);
       const pTipo = buscarProp(props, /^(type|tipo|type name|nombre de tipo|family and type|familia y tipo|symbol|s[ií]mbolo)$/);
@@ -666,7 +713,6 @@
         bimBody.appendChild(row);
       };
 
-      // 1. Identificación principal
       if (tipo) agregarFila(etiqueta, tipo, esMep ? 'mep-highlight' : 'highlight');
       if (familia) agregarFila('Familia', familia, !tipo ? 'highlight' : '');
       if (pSistema) agregarFila('Sistema', pSistema.val, 'mep-highlight');
@@ -679,7 +725,6 @@
       if (mat?.name) agregarFila('Material', mat.name);
       if (hitPos?.position) agregarFila('Elevación aprox. (Y)', `${hitPos.position.y.toFixed(2)} m`);
 
-      // 2. Parámetros adicionales
       const clavesUsadas = new Set([pCat?.key, pFam?.key, pTipo?.key, pId?.key, pMarca?.key, pSistema?.key, pDiam?.key, pPend?.key, pNivel?.key, 'name'].filter(Boolean));
       const extras = Object.entries(props).filter(([k]) => !clavesUsadas.has(k));
 
@@ -694,7 +739,7 @@
       if (!tieneDatosBim) {
         const nota = document.createElement('div');
         nota.className = 'bim-note';
-        nota.textContent = '⚠️ Este .glb no trae propiedades BIM. En Revit (Leia), activa "Export Prop" en la sección Data y apaga "Relocate to 0" para mantener la alineación entre disciplinas.';
+        nota.textContent = '⚠️ Este .glb no trae propiedades BIM. En Revit (Leia), activa "Export Prop" en la sección Data.';
         bimBody.appendChild(nota);
       }
 
@@ -723,11 +768,12 @@
         const nombre = mat.name || `Capa ${index + 1}`;
         const origColor = [...mat.pbrMetallicRoughness.baseColorFactor];
         const origAlpha = mat.getAlphaMode();
-        estadoMateriales.set(mat, { origColor, origAlpha, visible: true });
+        const esMep = esMaterialMep(nombre);
+        estadoMateriales.set(mat, { origColor, origAlpha, visible: true, esMep });
 
         const chip = document.createElement('button');
-        chip.className = 'chip active';
-        chip.textContent = nombre;
+        chip.className = 'chip active' + (esMep ? ' mep-tag' : '');
+        chip.textContent = (esMep ? '💧 ' : '') + nombre;
         chip.onclick = () => {
           const st = estadoMateriales.get(mat);
           st.visible = !st.visible;
@@ -746,6 +792,15 @@
         if (!st.visible) {
           mat.setAlphaMode('BLEND');
           mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 0]);
+        } else if (soloArqTransparente) {
+          // Modo Ver Tuberías: MEP al 100% sólido, Arquitectura en transparencia controlada por el slider
+          if (st.esMep) {
+            mat.setAlphaMode(st.origAlpha);
+            mat.pbrMetallicRoughness.setBaseColorFactor(st.origColor);
+          } else {
+            mat.setAlphaMode('BLEND');
+            mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidadGlobal]);
+          }
         } else if (opacidadGlobal < 0.99) {
           mat.setAlphaMode('BLEND');
           mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidadGlobal]);
@@ -758,7 +813,8 @@
 
     sliderOpacidad.addEventListener('input', (e) => {
       const pct = Number(e.target.value);
-      opacidadVal.textContent = `${pct}%`;
+      const valSpan = document.getElementById('opacidad-val');
+      if (valSpan) valSpan.textContent = `${pct}%`;
       opacidadGlobal = pct / 100;
       aplicarEstilosMateriales();
     });
