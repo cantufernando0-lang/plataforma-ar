@@ -3,11 +3,19 @@
     "id": "demo-prueba",
     "nombre": "Modelo de Prueba (Validación AR)",
     "ubicacion": "Prueba en sitio",
-    "descripcion": "Modelo ligero en línea para verificar cámara, escala 1:1 y rayos X antes de probar tu .glb de Revit.",
+    "descripcion": "Modelo ligero en línea para verificar cámara, escala 1:1 y rayos X.",
     "disciplinas": [
       {
         "nombre": "Arquitectura",
         "archivo": "https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+      }
+    ],
+    "camaras": [
+      {
+        "nombre": "Exterior",
+        "target": "auto",
+        "orbit": "auto auto auto",
+        "fov": "45deg"
       }
     ],
     "hotspots": [
@@ -23,11 +31,37 @@
     "id": "casa-rio",
     "nombre": "Casa Residencial Río",
     "ubicacion": "Cancún, Q. Roo",
-    "descripcion": "Modelo arquitectónico exportado desde Revit para revisión en obra 1:1.",
+    "descripcion": "Modelo arquitectónico exportado desde Revit para revisión en obra 1:1 y recorrido interior.",
     "disciplinas": [
       {
         "nombre": "Arquitectura",
         "archivo": "./modelos/casa-rio.glb"
+      }
+    ],
+    "camaras": [
+      {
+        "nombre": "Exterior",
+        "target": "auto",
+        "orbit": "45deg 75deg auto",
+        "fov": "45deg"
+      },
+      {
+        "nombre": "Sala",
+        "target": "0m 1.6m 0m",
+        "orbit": "0deg 90deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Escaleras",
+        "target": "2m 1.8m -1m",
+        "orbit": "120deg 85deg 0.05m",
+        "fov": "78deg"
+      },
+      {
+        "nombre": "Planta Alta",
+        "target": "0m 4.5m 0m",
+        "orbit": "45deg 90deg 0.05m",
+        "fov": "78deg"
       }
     ],
     "hotspots": [

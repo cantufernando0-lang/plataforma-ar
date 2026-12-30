@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Visor WebAR 1:1</title>
+  <title>Visor WebAR 1:1 | Control de Obra</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --glass: rgba(18, 20, 26, 0.78);
-      --border: rgba(255, 255, 255, 0.14);
+      --glass: rgba(18, 20, 26, 0.82);
+      --border: rgba(255, 255, 255, 0.15);
       --accent: #d4a373;
+      --locked: #22c55e;
+      --info: #38bdf8;
       --text: #f3f4f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -17,9 +19,16 @@
 
     model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
 
+    /* Escudo táctil invisible para bloquear movimientos/escala en AR */
+    #ar-lock-shield {
+      display: none; position: fixed; inset: 0; z-index: 5;
+      background: transparent; touch-action: none; pointer-events: auto;
+    }
+    #ar-lock-shield.active { display: block; }
+
     /* Barra superior */
     .top-bar {
-      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 10;
+      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 12;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       pointer-events: none;
     }
@@ -31,31 +40,47 @@
     .title-pill strong { display: block; font-size: 0.92rem; }
     .title-pill span { font-size: 0.75rem; color: #9ca3af; }
 
-    /* Panel de herramientas (Rayos X, Capas, Escala) */
-    .hud {
-      position: absolute; bottom: 84px; left: 14px; right: 14px; z-index: 10;
-      max-width: 420px; margin: 0 auto;
-      background: var(--glass); border: 1px solid var(--border);
-      backdrop-filter: blur(14px); border-radius: 16px; padding: 12px 14px;
-      display: flex; flex-direction: column; gap: 10px;
+    /* Guía flotante */
+    #ar-guide {
+      display: none;
+      position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
+      z-index: 12; background: rgba(15, 17, 21, 0.90); border: 1px solid var(--accent);
+      color: var(--text); padding: 8px 16px; border-radius: 999px;
+      font-size: 0.76rem; text-align: center; max-width: 92%;
+      backdrop-filter: blur(10px); pointer-events: none;
     }
-    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.8rem; }
-    .hud-row label { color: #d1d5db; white-space: nowrap; }
-    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    #ar-guide.visible { display: block; }
 
-    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    /* Panel de herramientas */
+    .hud {
+      position: absolute; bottom: 84px; left: 14px; right: 14px; z-index: 12;
+      max-width: 460px; margin: 0 auto;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); border-radius: 16px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 9px;
+      pointer-events: auto;
+    }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.78rem; flex-wrap: wrap; }
+    .hud-row label { color: #d1d5db; white-space: nowrap; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; min-width: 110px; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; align-items: center; }
+    .chips-label { font-size: 0.7rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 2px; }
     .chip {
       background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text);
-      border-radius: 999px; padding: 5px 11px; font-size: 0.75rem; cursor: pointer; white-space: nowrap;
+      border-radius: 999px; padding: 5px 11px; font-size: 0.74rem; cursor: pointer; white-space: nowrap;
+      transition: 0.2s;
     }
     .chip.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+    .chip.locked { background: var(--locked); color: #052e16; border-color: var(--locked); font-weight: 700; }
+    .chip.teleport { background: var(--info); color: #082f49; border-color: var(--info); font-weight: 700; }
 
     /* Botón nativo de Realidad Aumentada */
     .ar-btn {
       position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: var(--accent); color: #111; border: none; border-radius: 999px;
       padding: 13px 26px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 11; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 12; white-space: nowrap;
     }
 
     /* Hotspots / Pines técnicos */
@@ -75,7 +100,7 @@
 
     /* Drawer de materiales/capas */
     .layers-panel {
-      display: none; max-height: 120px; overflow-y: auto; border-top: 1px solid var(--border);
+      display: none; max-height: 110px; overflow-y: auto; border-top: 1px solid var(--border);
       padding-top: 8px; flex-wrap: wrap; gap: 6px;
     }
     .layers-panel.open { display: flex; }
@@ -86,14 +111,19 @@
     id="visor"
     ar
     ar-modes="webxr scene-viewer quick-look"
-    ar-scale="fixed"
+    ar-placement="floor"
+    ar-scale="auto"
     camera-controls
+    min-camera-orbit="auto auto 0.01m"
+    min-field-of-view="20deg"
+    max-field-of-view="95deg"
     touch-action="pan-y"
     shadow-intensity="1"
     exposure="1"
     environment-image="neutral"
   >
-    <!-- Barra superior -->
+    <div id="ar-lock-shield"></div>
+
     <div class="top-bar">
       <a href="./index.html" class="pill">← Proyectos</a>
       <div class="pill title-pill">
@@ -102,9 +132,16 @@
       </div>
     </div>
 
-    <!-- Controles técnicos (funcionan en 3D y en WebXR) -->
+    <div id="ar-guide"></div>
+
     <div class="hud">
+      <!-- Barra de Disciplinas -->
       <div class="chips" id="disciplinas-bar"></div>
+
+      <!-- Barra de Cámaras Interiores -->
+      <div class="chips" id="camaras-bar">
+        <span class="chips-label">Vistas:</span>
+      </div>
 
       <div class="hud-row">
         <label for="opacidad">Rayos X: <span id="opacidad-val">100%</span></label>
@@ -112,14 +149,16 @@
       </div>
 
       <div class="hud-row">
-        <button class="chip active" id="btn-escala" onclick="toggleEscala()">Escala: 1:1 Obra</button>
-        <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas / Materiales</button>
+        <button class="chip" id="btn-entrar" onclick="toggleModoEntrar()">🚪 Entrar (Tocar)</button>
+        <button class="chip" id="btn-escala" onclick="toggleEscala()">Escala: Libre</button>
+        <button class="chip" id="btn-bloqueo" onclick="toggleBloqueo()">🔓 Fijar AR</button>
+        <button class="chip" id="btn-capas" onclick="togglePanelCapas()">Capas</button>
       </div>
 
       <div id="layers-panel" class="layers-panel"></div>
     </div>
 
-    <button slot="ar-button" class="ar-btn">Ver en Realidad Aumentada (1:1)</button>
+    <button slot="ar-button" class="ar-btn">Escanear Piso y Ver en AR</button>
   </model-viewer>
 
   <script>
@@ -127,10 +166,36 @@
     const sliderOpacidad = document.getElementById('opacidad');
     const opacidadVal = document.getElementById('opacidad-val');
     const layersPanel = document.getElementById('layers-panel');
+    const lockShield = document.getElementById('ar-lock-shield');
+    const btnBloqueo = document.getElementById('btn-bloqueo');
+    const btnEscala = document.getElementById('btn-escala');
+    const btnEntrar = document.getElementById('btn-entrar');
+    const arGuide = document.getElementById('ar-guide');
 
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
-    let escalaFija = true;
+    let escalaFija = false;
+    let posicionBloqueada = false;
+    let modoEntrar = false;
+    let guideTimer = null;
+
+    function mostrarGuia(texto, duracionMs = 0) {
+      clearTimeout(guideTimer);
+      arGuide.textContent = texto;
+      arGuide.classList.add('visible');
+      if (duracionMs > 0) {
+        guideTimer = setTimeout(() => arGuide.classList.remove('visible'), duracionMs);
+      }
+    }
+
+    ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointermove', 'wheel'].forEach(evt => {
+      lockShield.addEventListener(evt, (e) => {
+        if (posicionBloqueada) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, { passive: false });
+    });
 
     async function iniciar() {
       const params = new URLSearchParams(window.location.search);
@@ -143,24 +208,44 @@
       document.getElementById('p-nombre').textContent = proyecto.nombre;
       document.getElementById('p-ubicacion').textContent = proyecto.ubicacion;
 
-      // Botones de disciplinas (.glb separados)
+      // Disciplinas
       const barra = document.getElementById('disciplinas-bar');
-      proyecto.disciplinas.forEach((d, idx) => {
+      if (proyecto.disciplinas.length > 1) {
+        proyecto.disciplinas.forEach((d, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'chip' + (idx === 0 ? ' active' : '');
+          btn.textContent = d.nombre;
+          btn.onclick = () => {
+            document.querySelectorAll('#disciplinas-bar .chip').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            visor.src = d.archivo;
+          };
+          barra.appendChild(btn);
+        });
+      } else {
+        barra.style.display = 'none';
+      }
+
+      // Cámaras / Vistas Interiores
+      const camBar = document.getElementById('camaras-bar');
+      const camaras = proyecto.camaras || [
+        { nombre: 'Exterior', target: 'auto', orbit: '45deg 75deg auto', fov: '45deg' }
+      ];
+      camaras.forEach((c, idx) => {
         const btn = document.createElement('button');
         btn.className = 'chip' + (idx === 0 ? ' active' : '');
-        btn.textContent = d.nombre;
+        btn.textContent = c.nombre;
         btn.onclick = () => {
-          document.querySelectorAll('#disciplinas-bar .chip').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('#camaras-bar .chip').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          visor.src = d.archivo;
+          irACamara(c.target, c.orbit, c.fov);
         };
-        barra.appendChild(btn);
+        camBar.appendChild(btn);
       });
 
-      // Cargar primera disciplina
       visor.src = proyecto.disciplinas[0].archivo;
 
-      // Pines / Hotspots
+      // Hotspots
       (proyecto.hotspots || []).forEach((h, i) => {
         const btn = document.createElement('button');
         btn.className = 'hotspot';
@@ -172,7 +257,57 @@
       });
     }
 
-    // Al cargar el .glb, leer sus materiales para Rayos X y apagado de capas
+    function irACamara(target, orbit, fov = '45deg') {
+      visor.cameraTarget = target;
+      visor.cameraOrbit = orbit;
+      visor.fieldOfView = fov;
+      if (modoEntrar) toggleModoEntrar();
+    }
+
+    function toggleModoEntrar() {
+      modoEntrar = !modoEntrar;
+      btnEntrar.classList.toggle('teleport', modoEntrar);
+      btnEntrar.textContent = modoEntrar ? '📍 Toca un espacio...' : '🚪 Entrar (Tocar)';
+      if (modoEntrar) {
+        mostrarGuia('Toca cualquier punto del modelo (piso o muro) para entrar y girar 360°.');
+      } else {
+        arGuide.classList.remove('visible');
+      }
+    }
+
+    // Teletransporte al interior al tocar el modelo
+    visor.addEventListener('click', (event) => {
+      if (!modoEntrar) return;
+      const hit = visor.positionAndNormalFromPoint(event.clientX, event.clientY);
+      if (!hit) {
+        mostrarGuia('Toca directamente sobre el modelo para entrar.', 2500);
+        return;
+      }
+      const x = hit.position.x.toFixed(2);
+      const y = (hit.position.y + 1.55).toFixed(2); // Altura de ojos (~1.55 m)
+      const z = hit.position.z.toFixed(2);
+      const targetStr = `${x}m ${y}m ${z}m`;
+
+      visor.cameraTarget = targetStr;
+      visor.cameraOrbit = '0deg 90deg 0.05m';
+      visor.fieldOfView = '80deg';
+
+      toggleModoEntrar();
+      mostrarGuia(`Adentro (gira 360°). Coord: "${targetStr}"`, 6000);
+    });
+
+    visor.addEventListener('ar-status', (event) => {
+      const status = event.detail.status;
+      if (status === 'session-started') {
+        mostrarGuia('Mueve el celular apuntando al piso para detectar el terreno...');
+      } else if (status === 'object-placed') {
+        mostrarGuia('Ajusta escala/posición y toca "🔓 Fijar AR" para caminar alrededor.');
+      } else {
+        arGuide.classList.remove('visible');
+        if (posicionBloqueada) toggleBloqueo();
+      }
+    });
+
     visor.addEventListener('load', () => {
       estadoMateriales.clear();
       layersPanel.innerHTML = '';
@@ -223,11 +358,28 @@
     });
 
     function toggleEscala() {
+      if (posicionBloqueada) return;
       escalaFija = !escalaFija;
       visor.setAttribute('ar-scale', escalaFija ? 'fixed' : 'auto');
-      const btn = document.getElementById('btn-escala');
-      btn.textContent = escalaFija ? 'Escala: 1:1 Obra' : 'Escala: Maqueta Libre';
-      btn.classList.toggle('active', escalaFija);
+      btnEscala.textContent = escalaFija ? 'Escala: 1:1 Real' : 'Escala: Libre';
+      btnEscala.classList.toggle('active', escalaFija);
+    }
+
+    function toggleBloqueo() {
+      posicionBloqueada = !posicionBloqueada;
+      lockShield.classList.toggle('active', posicionBloqueada);
+
+      if (posicionBloqueada) {
+        visor.setAttribute('ar-scale', 'fixed');
+        btnBloqueo.textContent = '🔒 Fija';
+        btnBloqueo.classList.add('locked');
+        mostrarGuia('Casa fija en el terreno. Ya puedes caminar alrededor sin moverla.');
+      } else {
+        visor.setAttribute('ar-scale', escalaFija ? 'fixed' : 'auto');
+        btnBloqueo.textContent = '🔓 Fijar AR';
+        btnBloqueo.classList.remove('locked');
+        mostrarGuia('Desbloqueada: ya puedes ajustar posición, giro o escala.', 3000);
+      }
     }
 
     function togglePanelCapas() {
