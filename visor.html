@@ -148,12 +148,56 @@
     .chip.game-btn { background: var(--game); color: #111; border-color: var(--game); font-weight: 700; }
     .chip.mep-tag { border-color: rgba(14, 165, 233, 0.7); }
 
+    .mep-legend {
+      display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.68rem; color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(14, 165, 233, 0.35);
+      border-radius: 10px; padding: 4px 10px;
+    }
+    .mep-legend.visible { display: flex; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .mep-color-bar {
+      display: none; align-items: center; gap: 6px; overflow-x: auto;
+      padding: 2px 2px 3px; scrollbar-width: none;
+    }
+    .mep-color-bar::-webkit-scrollbar { display: none; }
+    .mep-color-bar.visible { display: flex; }
+    .swatch-btn {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35); cursor: pointer;
+      flex-shrink: 0; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .swatch-btn.active {
+      border-color: #fff; transform: scale(1.16);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.35);
+    }
+    .swatch-reset {
+      height: 22px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.08);
+      color: var(--text); font-size: 0.68rem; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .swatch-reset.active {
+      border-color: #fff; background: rgba(255,255,255,0.22); font-weight: 700;
+    }
+
     .layers-panel {
-      display: none; max-height: 112px; overflow-y: auto; border-top: 1px solid var(--border);
-      padding-top: 7px; flex-wrap: wrap; gap: 5px;
+      display: none; max-height: 128px; overflow-y: auto; border-top: 1px solid var(--border);
+      padding-top: 7px; flex-wrap: wrap; gap: 6px;
     }
     .layers-panel.open { display: flex; }
-    .layers-hint { width: 100%; font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; }
+    .layers-hint { width: 100%; font-size: 0.67rem; color: var(--muted); margin-bottom: 2px; line-height: 1.3; }
+    .layer-item { display: inline-flex; align-items: center; gap: 3px; }
+    .color-dot-btn {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.12); color: #fff;
+      font-size: 0.58rem; font-weight: 800; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 0.15s;
+    }
+    .color-dot-btn:active { transform: scale(0.9); }
 
     /* Botón Principal AR */
     .ar-btn {
@@ -270,9 +314,30 @@
         <span class="chips-label">Vistas:</span>
       </div>
 
+      <div class="mep-legend" id="mep-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#00b4ff;"></span>PVC / Suministro</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>AC</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#2563eb;"></span>AF</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>Sanitario</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#facc15;"></span>Gas</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ec4899;"></span>Vent.</span>
+      </div>
+
+      <div class="mep-color-bar" id="mep-color-bar">
+        <span class="chips-label">Color tubos:</span>
+        <button class="swatch-btn active" data-color="cian" style="background:#00b4ff;" onclick="cambiarColorTubos('cian')" title="Cian brillante (por defecto)"></button>
+        <button class="swatch-btn" data-color="fria" style="background:#2563eb;" onclick="cambiarColorTubos('fria')" title="Azul intenso"></button>
+        <button class="swatch-btn" data-color="caliente" style="background:#ef4444;" onclick="cambiarColorTubos('caliente')" title="Rojo"></button>
+        <button class="swatch-btn" data-color="sanitario" style="background:#22c55e;" onclick="cambiarColorTubos('sanitario')" title="Verde"></button>
+        <button class="swatch-btn" data-color="naranja" style="background:#f97316;" onclick="cambiarColorTubos('naranja')" title="Naranja"></button>
+        <button class="swatch-btn" data-color="magenta" style="background:#ec4899;" onclick="cambiarColorTubos('magenta')" title="Magenta"></button>
+        <button class="swatch-btn" data-color="gas" style="background:#facc15;" onclick="cambiarColorTubos('gas')" title="Amarillo"></button>
+        <button class="swatch-reset" data-color="orig" onclick="cambiarColorTubos(null)" title="Restaurar color original">Original</button>
+      </div>
+
       <div class="hud-row">
         <label for="opacidad" id="opacidad-label">Rayos X: <span id="opacidad-val">100%</span></label>
-        <input id="opacidad" type="range" min="8" max="100" value="100" />
+        <input id="opacidad" type="range" min="2" max="100" value="100" />
       </div>
 
       <div class="hud-row">
@@ -311,7 +376,20 @@
     const btnEscala = document.getElementById('btn-escala');
     const btnBim = document.getElementById('btn-bim');
     const btnMepXray = document.getElementById('btn-mep-xray');
+    const mepLegend = document.getElementById('mep-legend');
+    const mepColorBar = document.getElementById('mep-color-bar');
     const arGuide = document.getElementById('ar-guide');
+
+    const COLOR_ORDER = [null, 'cian', 'fria', 'caliente', 'sanitario', 'gas', 'naranja', 'magenta'];
+    const COLOR_PRESETS = {
+      cian:      { label: 'Cian brillante', rgba: [0.02, 0.68, 1.00, 1.0], emissive: [0.02, 0.28, 0.48], dot: '#00b4ff', icon: 'T' },
+      fria:      { label: 'Azul Agua Fría', rgba: [0.08, 0.42, 0.98, 1.0], emissive: [0.03, 0.18, 0.45], dot: '#2563eb', icon: 'AF' },
+      caliente:  { label: 'Rojo Agua Cal.', rgba: [0.96, 0.15, 0.15, 1.0], emissive: [0.42, 0.04, 0.04], dot: '#ef4444', icon: 'AC' },
+      sanitario: { label: 'Verde Sanitario', rgba: [0.10, 0.82, 0.34, 1.0], emissive: [0.03, 0.30, 0.10], dot: '#22c55e', icon: 'S' },
+      gas:       { label: 'Amarillo Gas',   rgba: [0.99, 0.82, 0.08, 1.0], emissive: [0.34, 0.26, 0.02], dot: '#facc15', icon: 'G' },
+      naranja:   { label: 'Naranja',        rgba: [0.99, 0.45, 0.06, 1.0], emissive: [0.38, 0.14, 0.02], dot: '#f97316', icon: 'N' },
+      magenta:   { label: 'Magenta',        rgba: [0.95, 0.22, 0.62, 1.0], emissive: [0.36, 0.05, 0.22], dot: '#ec4899', icon: 'M' }
+    };
     const bimCard = document.getElementById('bim-card');
     const bimCat = document.getElementById('bim-cat');
     const bimTitulo = document.getElementById('bim-titulo');
@@ -322,6 +400,7 @@
     let estadoMateriales = new Map();
     let opacidadGlobal = 1.0;
     let soloArqTransparente = false;
+    let colorTubosActual = 'cian'; // Color por defecto para tuberías grises/PVC (ej. Cloruro de polivinilo - Rígido)
     let escalaFija = false;
     let posicionBloqueada = false;
     let modoJuego = false;
@@ -340,7 +419,7 @@
       const n = (nombre || '').toLowerCase();
 
       // 1. Excluir siempre elementos arquitectónicos, ventanas, madera y áreas verdes
-      const esArqOVerde = /(pasto|c[eé]sped|grass|jard[ií]n|garden|[aá]rea verde|zona verde|planta|vegeta|[aá]rbol|tree|tierra|terreno|site|topograf|banqueta|calle|asfalto|ventana|window|marco|frame|cancel|puerta|door|madera|wood|parota|cedro|roble|nogal|muro|wall|losa|piso|floor|techo|plaf[oó]n|concreto|concrete|chukum|vidrio|cristal|glass|escalera|stair|barandal|p[eé]rgola|aluminio)/.test(n);
+      const esArqOVerde = /(pasto|c[eé]sped|grass|jard[ií]n|garden|[aá]rea verde|zona verde|planta|vegeta|[aá]rbol|tree|tierra|terreno|site|topograf|banqueta|acera|calle|asfalto|estacionamiento|parking|guarnici[oó]n|pretil|ventana|window|marco|frame|cancel|puerta|door|madera|wood|parota|cedro|roble|nogal|muro|wall|losa|piso|floor|techo|plaf[oó]n|concreto|concrete|chukum|travertino|porcelanato|cer[aá]mic|azulejo|yeso|estuco|pasta|m[aá]rmol|granito|vidrio|cristal|glass|escalera|stair|barandal|p[eé]rgola|aluminio)/.test(n);
       if (esArqOVerde) return false;
 
       // 2. Materiales y sistemas MEP por nombre exacto
@@ -356,6 +435,63 @@
         if (esAzulOCyan || esRojoPuro || esAmarilloPuro) return true;
       }
       return false;
+    }
+
+    // Verifica si un color base es neutro (blanco, gris, plata o negro) para no pisar tuberías que ya traen color vivo (ej. amarillo)
+    function esColorNeutro(colorFactor) {
+      if (!Array.isArray(colorFactor) || colorFactor.length < 3) return true;
+      const [r, g, b] = colorFactor;
+      return (Math.max(r, g, b) - Math.min(r, g, b)) < 0.22;
+    }
+
+    // Identifica materiales estrictamente de tubería/conexiones (excluyendo muebles sanitarios blancos como inodoro o lavabo)
+    function esTuberiaParaRecolor(nombre) {
+      const n = (nombre || '').toLowerCase();
+      const esMuebleOEquipo = /(inodoro|wc|lavabo|tarja|regadera|coladera|mueble|aparato|porcelana|loza|tinaco|cisterna|bomba|calentador)/.test(n);
+      if (esMuebleOEquipo) return false;
+      return /(cloruro|polivinilo|polyvinyl|chloride|pvc|cpvc|upvc|ppr|tuboplus|rotoplas|polipropileno|polietileno|polyethylene|pead|hdpe|pl[aá]stic|pex|termofusi[oó]n|tubo|tuber[ií]a|pipe|cobre|copper|bronce|brass|lat[oó]n|galvaniz|hidr[aá]ul|sanitar|pluvial|suministro|supply|dom[eé]stic|potable|drenaje|drain|desag[uü]e|v[aá]lvula|valve|fr[ií]a|caliente|cold|hot|ventila|gas|conexi[oó]n|fitting|codo|tee|\baf\b|\bac\b)/.test(n);
+    }
+
+    // Asigna color automático de alto contraste: respeta tuberías ya coloreadas (ej. amarillo) y pinta las grises/PVC en color vivo
+    function detectarColorAutoMep(nombre, esMep, origColor) {
+      if (!esMep) return { colorOverride: null, esTuberiaAuto: false };
+      const n = (nombre || '').toLowerCase();
+      if (/(agua[\s_-]*caliente|hot[\s_-]*water|cpvc|\bacs\b|calefac|caliente|\bhot\b)/.test(n)) return { colorOverride: 'caliente', esTuberiaAuto: true };
+      if (/(agua[\s_-]*fr[ií]a|cold[\s_-]*water|fr[ií]a|\bcold\b|\bafs\b|agua[\s_-]*potable|potable|hidr[aá]ulic[a-z]*[\s_-]*fr[ií])/.test(n)) return { colorOverride: 'fria', esTuberiaAuto: true };
+      if (/(\bgas\b)/.test(n)) return { colorOverride: 'gas', esTuberiaAuto: true };
+      if (/(sanitar|drenaje|drain|desag[uü]e)/.test(n)) return { colorOverride: 'sanitario', esTuberiaAuto: true };
+      if (/(ventila|pluvial)/.test(n)) return { colorOverride: 'magenta', esTuberiaAuto: true };
+      if (esTuberiaParaRecolor(nombre) && esColorNeutro(origColor)) {
+        return { colorOverride: colorTubosActual, esTuberiaAuto: true };
+      }
+      return { colorOverride: null, esTuberiaAuto: false };
+    }
+
+    function actualizarBarraColores() {
+      document.querySelectorAll('#mep-color-bar button').forEach(btn => {
+        const val = btn.dataset.color;
+        btn.classList.toggle('active', (val === 'orig' && colorTubosActual === null) || val === colorTubosActual);
+      });
+    }
+
+    function cambiarColorTubos(colorKey) {
+      colorTubosActual = colorKey;
+      actualizarBarraColores();
+      let cambiados = 0;
+      estadoMateriales.forEach((st) => {
+        if (st.esTuberiaAuto) {
+          st.colorOverride = colorKey;
+          if (colorKey) { st.esMep = true; st.visible = true; }
+          if (typeof st.refreshChip === 'function') st.refreshChip();
+          cambiados++;
+        }
+      });
+      aplicarEstilosMateriales();
+      if (cambiados > 0) {
+        mostrarGuia(colorKey ? `Tuberías grises/PVC → ${COLOR_PRESETS[colorKey].label}.` : 'Tuberías restauradas a su color original.', 2200);
+      } else {
+        mostrarGuia('No hay tuberías neutras detectadas; usa el círculo de color en Capas.', 2800);
+      }
     }
 
     function mostrarGuia(texto, duracionMs = 0) {
@@ -375,12 +511,14 @@
       soloArqTransparente = activar;
       btnMepXray.classList.toggle('mep-active', activar);
       btnMepXray.textContent = activar ? '🩻 Arq. Fantasma: ON' : '🩻 Ver Tuberías';
+      mepLegend.classList.toggle('visible', activar);
+      mepColorBar.classList.toggle('visible', activar);
 
       if (activar) {
-        opacidadGlobal = 0.18;
-        sliderOpacidad.value = 18;
-        opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">18%</span>';
-        mostrarGuia('Arquitectura en transparencia (18%). Tuberías de agua fría, caliente y sanitario al 100%.', 4000);
+        opacidadGlobal = 0.10;
+        sliderOpacidad.value = 10;
+        opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">10%</span>';
+        mostrarGuia('Tuberías grises/PVC resaltadas en color vivo. Cámbialas desde "Color tubos".', 4000);
       } else {
         opacidadGlobal = 1.0;
         sliderOpacidad.value = 100;
@@ -406,11 +544,13 @@
 
       if ((proyecto.id || '').toLowerCase().includes('hidrosanitario')) {
         soloArqTransparente = true;
-        opacidadGlobal = 0.18;
-        sliderOpacidad.value = 18;
+        opacidadGlobal = 0.10;
+        sliderOpacidad.value = 10;
         btnMepXray.classList.add('mep-active');
         btnMepXray.textContent = '🩻 Arq. Fantasma: ON';
-        opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">18%</span>';
+        mepLegend.classList.add('visible');
+        mepColorBar.classList.add('visible');
+        opacidadLabel.innerHTML = 'Arq. Transparente: <span id="opacidad-val">10%</span>';
       }
 
       const barra = document.getElementById('disciplinas-bar');
@@ -423,6 +563,8 @@
             document.querySelectorAll('#disciplinas-bar .chip').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             visor.src = d.archivo;
+            const baseTitulo = (proyecto.nombre || '').split('—')[0].trim();
+            document.getElementById('p-nombre').textContent = baseTitulo ? `${baseTitulo} — ${d.nombre}` : d.nombre;
             cerrarFichaBim();
             if (d.nombre.toLowerCase().includes('hidrosanitario')) {
               activarModoVerTuberias(true);
@@ -780,24 +922,55 @@
 
       const hint = document.createElement('div');
       hint.className = 'layers-hint';
-      hint.textContent = 'Toque: ocultar/mostrar · Doble toque (o clic derecho): fijar 100% sólido (💧)';
+      hint.textContent = 'Nombre: ocultar/mostrar (doble toque = sólido 💧) · Círculo: cambiar color individual';
       layersPanel.appendChild(hint);
 
       const materiales = visor.model?.materials || [];
 
       materiales.forEach((mat, index) => {
         const nombre = mat.name || `Capa ${index + 1}`;
-        const origColor = [...mat.pbrMetallicRoughness.baseColorFactor];
+        const pbr = mat.pbrMetallicRoughness;
+        const origColor = [...pbr.baseColorFactor];
         const origAlpha = mat.getAlphaMode();
+        const origEmissive = mat.emissiveFactor ? [...mat.emissiveFactor] : [0, 0, 0];
+        const origRoughness = typeof pbr.roughnessFactor === 'number' ? pbr.roughnessFactor : 1.0;
+        const origMetallic = typeof pbr.metallicFactor === 'number' ? pbr.metallicFactor : 0.0;
         const esMep = esMaterialMep(nombre, origColor);
-        estadoMateriales.set(mat, { origColor, origAlpha, visible: true, esMep });
+        const { colorOverride, esTuberiaAuto } = detectarColorAutoMep(nombre, esMep, origColor);
+
+        const entry = {
+          origColor, origAlpha, origEmissive, origRoughness, origMetallic,
+          visible: true, esMep, colorOverride, esTuberiaAuto, refreshChip: null
+        };
+        estadoMateriales.set(mat, entry);
+
+        const item = document.createElement('div');
+        item.className = 'layer-item';
 
         const chip = document.createElement('button');
+        const dotBtn = document.createElement('button');
+        dotBtn.className = 'color-dot-btn';
+        dotBtn.title = 'Cambiar color individual';
+
         const actualizarChip = () => {
           const st = estadoMateriales.get(mat);
           chip.className = 'chip' + (st.visible ? ' active' : '') + (st.esMep ? ' mep-tag' : '');
           chip.textContent = (st.esMep ? '💧 ' : '') + nombre;
+
+          if (st.colorOverride && COLOR_PRESETS[st.colorOverride]) {
+            const p = COLOR_PRESETS[st.colorOverride];
+            dotBtn.style.background = p.dot;
+            dotBtn.style.borderColor = '#fff';
+            dotBtn.style.color = (st.colorOverride === 'gas' || st.colorOverride === 'cian') ? '#111' : '#fff';
+            dotBtn.textContent = p.icon;
+          } else {
+            dotBtn.style.background = 'rgba(255,255,255,0.12)';
+            dotBtn.style.borderColor = 'rgba(255,255,255,0.45)';
+            dotBtn.style.color = '#fff';
+            dotBtn.textContent = '🎨';
+          }
         };
+        entry.refreshChip = actualizarChip;
         actualizarChip();
 
         let lastTap = 0;
@@ -805,7 +978,6 @@
           const now = Date.now();
           const st = estadoMateriales.get(mat);
           if (now - lastTap < 320) {
-            // Doble toque: alterna entre sólido MEP y transparente Arq
             st.esMep = !st.esMep;
             st.visible = true;
             mostrarGuia(st.esMep ? `💧 "${nombre}" fijado 100% sólido.` : `"${nombre}" pasó a transparencia.`, 2200);
@@ -826,32 +998,83 @@
           aplicarEstilosMateriales();
         };
 
-        layersPanel.appendChild(chip);
+        dotBtn.onclick = (e) => {
+          e.stopPropagation();
+          const st = estadoMateriales.get(mat);
+          const idxActual = COLOR_ORDER.indexOf(st.colorOverride);
+          const siguiente = COLOR_ORDER[(idxActual + 1) % COLOR_ORDER.length];
+          st.colorOverride = siguiente;
+          if (siguiente) {
+            st.esMep = true;
+            st.visible = true;
+            mostrarGuia(`"${nombre}" → ${COLOR_PRESETS[siguiente].label} (sólido).`, 2400);
+          } else {
+            mostrarGuia(`"${nombre}" restaurado a color original.`, 2000);
+          }
+          actualizarChip();
+          aplicarEstilosMateriales();
+        };
+
+        item.appendChild(chip);
+        item.appendChild(dotBtn);
+        layersPanel.appendChild(item);
       });
 
       aplicarEstilosMateriales();
     });
 
+    function restaurarPbr(mat, pbr, st) {
+      if (typeof mat.setEmissiveFactor === 'function') mat.setEmissiveFactor(st.origEmissive);
+      if (typeof pbr.setRoughnessFactor === 'function') pbr.setRoughnessFactor(st.origRoughness);
+      if (typeof pbr.setMetallicFactor === 'function') pbr.setMetallicFactor(st.origMetallic);
+    }
+
     function aplicarEstilosMateriales() {
       estadoMateriales.forEach((st, mat) => {
+        const pbr = mat.pbrMetallicRoughness;
         const [r, g, b] = st.origColor;
+        const preset = st.colorOverride ? COLOR_PRESETS[st.colorOverride] : null;
+
         if (!st.visible) {
           mat.setAlphaMode('BLEND');
-          mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 0]);
+          pbr.setBaseColorFactor([r, g, b, 0]);
+          if (typeof mat.setEmissiveFactor === 'function') mat.setEmissiveFactor([0, 0, 0]);
         } else if (soloArqTransparente) {
-          if (st.esMep) {
+          if (st.esMep || preset) {
             mat.setAlphaMode('OPAQUE');
-            mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, 1.0]);
+            if (preset) {
+              pbr.setBaseColorFactor(preset.rgba);
+              if (typeof mat.setEmissiveFactor === 'function') mat.setEmissiveFactor(preset.emissive);
+              if (typeof pbr.setRoughnessFactor === 'function') pbr.setRoughnessFactor(0.35);
+              if (typeof pbr.setMetallicFactor === 'function') pbr.setMetallicFactor(0.0);
+            } else {
+              pbr.setBaseColorFactor([r, g, b, 1.0]);
+              if (typeof mat.setEmissiveFactor === 'function') mat.setEmissiveFactor([r * 0.16, g * 0.16, b * 0.16]);
+              if (typeof pbr.setRoughnessFactor === 'function') pbr.setRoughnessFactor(0.40);
+              if (typeof pbr.setMetallicFactor === 'function') pbr.setMetallicFactor(0.0);
+            }
           } else {
+            const dim = 0.55;
             mat.setAlphaMode('BLEND');
-            mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidadGlobal]);
+            pbr.setBaseColorFactor([r * dim, g * dim, b * dim, opacidadGlobal]);
+            if (typeof mat.setEmissiveFactor === 'function') mat.setEmissiveFactor([0, 0, 0]);
+            if (typeof pbr.setRoughnessFactor === 'function') pbr.setRoughnessFactor(1.0);
+            if (typeof pbr.setMetallicFactor === 'function') pbr.setMetallicFactor(0.0);
           }
         } else if (opacidadGlobal < 0.99) {
+          const base = preset ? preset.rgba : st.origColor;
           mat.setAlphaMode('BLEND');
-          mat.pbrMetallicRoughness.setBaseColorFactor([r, g, b, opacidadGlobal]);
+          pbr.setBaseColorFactor([base[0], base[1], base[2], opacidadGlobal]);
+          restaurarPbr(mat, pbr, st);
         } else {
           mat.setAlphaMode(st.origAlpha);
-          mat.pbrMetallicRoughness.setBaseColorFactor(st.origColor);
+          if (preset) {
+            pbr.setBaseColorFactor(preset.rgba);
+            if (typeof mat.setEmissiveFactor === 'function') mat.setEmissiveFactor(preset.emissive);
+          } else {
+            pbr.setBaseColorFactor(st.origColor);
+            restaurarPbr(mat, pbr, st);
+          }
         }
       });
     }
