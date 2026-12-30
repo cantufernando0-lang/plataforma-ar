@@ -1152,6 +1152,416 @@
       color: var(--muted);
     }
 
+    /* Botón QR en header y en pie de tarjeta */
+    .qr-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--glass-soft);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .qr-header-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1px);
+    }
+    .qr-header-btn:active { transform: scale(0.95); }
+    .qr-header-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .card-qr-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--badge-border);
+      background: var(--badge-bg);
+      color: var(--champagne);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .card-qr-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--champagne);
+      transform: translateY(-1px);
+    }
+    .card-qr-btn:active { transform: scale(0.94); }
+    .card-qr-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Modales QR (Individual y Hoja de Impresión) */
+    .qr-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(10, 8, 6, 0.70);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    html[data-theme="editorial"] .qr-modal-backdrop {
+      background: rgba(20, 24, 31, 0.45);
+    }
+    .qr-modal-backdrop.open {
+      display: flex;
+      animation: fadeBackdrop 0.2s ease;
+    }
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .qr-modal-card {
+      width: min(820px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      border-radius: 28px;
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+    .qr-modal-card.sheet-wide {
+      width: min(960px, 100%);
+    }
+
+    .qr-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--row-divider);
+    }
+    .qr-modal-head h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      line-height: 1.05;
+    }
+    .qr-modal-head p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .qr-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-soft);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+    .qr-close-btn:hover { background: var(--glass-hover); }
+
+    .qr-modal-body {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .qr-preview-frame {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-preview-frame canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .qr-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .qr-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qr-field-label {
+      font-size: 0.60rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .qr-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .qr-input:focus {
+      border-color: var(--champagne);
+      background: var(--glass-hover);
+    }
+    .qr-hint {
+      font-size: 0.69rem;
+      color: var(--muted);
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .qr-url-preview {
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--glass-soft);
+      border: 1px solid var(--glass-border);
+      font-size: 0.71rem;
+      color: var(--text-soft);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .qr-status-note {
+      font-size: 0.70rem;
+      color: var(--champagne);
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      line-height: 1.38;
+    }
+    .qr-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .qr-toggle-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--champagne);
+      cursor: pointer;
+    }
+    .qr-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .qr-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-soft);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .qr-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1px);
+    }
+    .qr-btn:active { transform: scale(0.97); }
+    .qr-btn.primary {
+      background: linear-gradient(135deg, var(--champagne-strong) 0%, var(--champagne) 100%);
+      color: var(--ivory-ink);
+      border-color: rgba(255, 250, 240, 0.40);
+      box-shadow: var(--shadow-cta);
+    }
+    html[data-theme="editorial"] .qr-btn.primary { color: #f8f9fb; }
+    .qr-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Hoja de impresión de todas las fichas QR */
+    .qr-sheet-toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+    }
+    .qr-sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .qr-sheet-item {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px;
+      border: 1px dashed rgba(120, 120, 120, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .qr-sheet-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .qr-sheet-item-actions {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+    }
+    .qr-sheet-mini-btn {
+      flex: 1;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid #d4d4d8;
+      background: #f4f4f5;
+      color: #18181b;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qr-sheet-mini-btn:hover { background: #e4e4e7; }
+
+    /* Escenario exclusivo de impresión (oculto en pantalla) */
+    #print-stage { display: none; }
+
+    @media (max-width: 720px) {
+      .qr-modal-body { grid-template-columns: 1fr; }
+      .qr-preview-frame { max-width: 280px; margin: 0 auto; }
+      .qr-actions-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .qr-header-btn span { display: none; }
+      .qr-header-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+      .qr-modal-card { padding: 16px; border-radius: 22px; }
+    }
+
+    /* ============================================================
+       IMPRESIÓN LIMPIA EN PAPEL / PDF (Carta / A4, 2 fichas por fila)
+       ============================================================ */
+    @page {
+      size: letter portrait;
+      margin: 10mm;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      .ambient-bg,
+      .ambient-grid,
+      .hud-frame-mark,
+      .page-shell,
+      #brand-loader,
+      #brand-popover,
+      #toast,
+      .qr-modal-backdrop {
+        display: none !important;
+      }
+      #print-stage {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8mm;
+        width: 100%;
+        background: #ffffff;
+        padding: 0;
+      }
+      #print-stage.single-print {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      #print-stage .print-card-slot {
+        border: 1px dashed #9ca3af;
+        border-radius: 6px;
+        padding: 4mm;
+        background: #ffffff;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #print-stage.single-print .print-card-slot {
+        max-width: 120mm;
+        width: 100%;
+      }
+      #print-stage img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -1261,6 +1671,10 @@
       <div class="header-actions">
         <button type="button" class="icon-circle-btn" id="btn-theme" onclick="toggleTheme()" title="Cambiar estilo: Cálido / Editorial Plata" aria-label="Cambiar tema visual">
           <svg id="theme-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button type="button" class="qr-header-btn" id="btn-open-sheet" onclick="abrirHojaQr()" title="Generar e imprimir fichas QR de todos los proyectos" aria-label="Generar e imprimir fichas QR">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>
+          <span>Imprimir QR</span>
         </button>
         <a class="call-pill" href="tel:9982415169" title="Llamar a Arq. Fernando Cantú">
           <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1376,6 +1790,104 @@
       </div>
     </footer>
   </div>
+
+  <!-- Modal Generador QR Individual -->
+  <div id="qr-modal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="qr-modal-card glass-surface">
+      <div class="qr-modal-head">
+        <div>
+          <h3 id="qr-modal-title">Ficha QR para Obra</h3>
+          <p id="qr-modal-sub">Lista para imprimir, enmicar o pegar junto a planos.</p>
+        </div>
+        <button type="button" class="qr-close-btn" onclick="cerrarModalQr()" aria-label="Cerrar generador QR">✕</button>
+      </div>
+
+      <div class="qr-modal-body">
+        <div class="qr-preview-frame">
+          <canvas id="qr-preview-canvas" width="960" height="1260"></canvas>
+        </div>
+
+        <div class="qr-controls">
+          <div class="qr-field">
+            <label class="qr-field-label" for="qr-base-input">URL base del sitio</label>
+            <input id="qr-base-input" class="qr-input" type="url" placeholder="https://plataforma-ar-blond.vercel.app/" />
+            <span class="qr-hint">Se detecta automáticamente en Vercel; editable si cambia tu dominio.</span>
+          </div>
+
+          <div class="qr-field">
+            <span class="qr-field-label">Enlace codificado en el QR</span>
+            <div class="qr-url-preview" id="qr-target-url">—</div>
+          </div>
+
+          <label class="qr-toggle-row" for="qr-logo-toggle">
+            <span>Incluir logo FC en el centro</span>
+            <input id="qr-logo-toggle" type="checkbox" checked />
+          </label>
+
+          <div class="qr-status-note" id="qr-ecc-note">Nivel H (alta tolerancia a polvo/rayones en obra).</div>
+
+          <div class="qr-actions-grid">
+            <button type="button" class="qr-btn primary" onclick="descargarFichaQrActual()">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              <span>Descargar ficha</span>
+            </button>
+            <button type="button" class="qr-btn" onclick="descargarSoloQrActual()">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 17v4"/></svg>
+              <span>Solo QR (PNG)</span>
+            </button>
+            <button type="button" class="qr-btn" onclick="imprimirFichaQrActual()">
+              <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Imprimir ficha</span>
+            </button>
+            <button type="button" class="qr-btn" onclick="abrirHojaDesdeIndividual()">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+              <span>Hoja con todas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hoja de Impresión con Todas las Fichas QR -->
+  <div id="qr-sheet-modal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-sheet-title">
+    <div class="qr-modal-card sheet-wide glass-surface">
+      <div class="qr-modal-head">
+        <div>
+          <h3 id="qr-sheet-title">Hoja Imprimible de Fichas QR</h3>
+          <p id="qr-sheet-sub">Formato Carta · 2 fichas por fila con líneas de corte punteadas.</p>
+        </div>
+        <button type="button" class="qr-close-btn" onclick="cerrarHojaQr()" aria-label="Cerrar hoja de impresión">✕</button>
+      </div>
+
+      <div class="qr-sheet-toolbar">
+        <div class="qr-field" style="flex:1;min-width:220px;">
+          <label class="qr-field-label" for="qr-sheet-base-input">URL base del sitio</label>
+          <input id="qr-sheet-base-input" class="qr-input" type="url" placeholder="https://plataforma-ar-blond.vercel.app/" />
+        </div>
+
+        <label class="qr-toggle-row" for="qr-sheet-logo-toggle" style="height:38px;padding:0 13px;">
+          <span>Logo FC central</span>
+          <input id="qr-sheet-logo-toggle" type="checkbox" checked />
+        </label>
+
+        <div class="filter-chips" id="qr-sheet-scope">
+          <button type="button" class="chip active" data-scope="todos" onclick="cambiarAlcanceHoja('todos')">Todos</button>
+          <button type="button" class="chip" data-scope="rio" onclick="cambiarAlcanceHoja('rio')">Solo Casa Río</button>
+        </div>
+
+        <button type="button" class="qr-btn primary" onclick="imprimirHojaCompleta()">
+          <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Imprimir / PDF</span>
+        </button>
+      </div>
+
+      <div class="qr-sheet-grid" id="qr-sheet-grid"></div>
+    </div>
+  </div>
+
+  <!-- Contenedor oculto exclusivo para impresión nítida -->
+  <div id="print-stage" aria-hidden="true"></div>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1690,7 +2202,25 @@
       );
       copyBtn.onclick = () => copiarEnlaceProyecto(p.id);
 
-      footer.append(cta, copyBtn);
+      const qrBtn = document.createElement('button');
+      qrBtn.type = 'button';
+      qrBtn.className = 'card-qr-btn';
+      qrBtn.title = 'Generar, descargar o imprimir ficha QR de este proyecto';
+      qrBtn.setAttribute('aria-label', `Generar QR de ${p.nombre || p.id}`);
+      qrBtn.appendChild(
+        crearSvg([
+          { tag: 'rect', attrs: { x: '3', y: '3', width: '7', height: '7', rx: '1' } },
+          { tag: 'rect', attrs: { x: '14', y: '3', width: '7', height: '7', rx: '1' } },
+          { tag: 'rect', attrs: { x: '3', y: '14', width: '7', height: '7', rx: '1' } },
+          { tag: 'path', attrs: { d: 'M14 14h3v3h-3z' } },
+          { tag: 'path', attrs: { d: 'M20 14v.01' } },
+          { tag: 'path', attrs: { d: 'M14 20h3' } },
+          { tag: 'path', attrs: { d: 'M20 17v4' } }
+        ])
+      );
+      qrBtn.onclick = () => abrirModalQr(p);
+
+      footer.append(cta, qrBtn, copyBtn);
 
       card.append(cardTop, body, footer);
       return card;
@@ -1779,8 +2309,843 @@
 
     searchInput.addEventListener('input', renderProyectos);
 
+    /* ============================================================
+       MOTOR QR ISO/IEC 18004 AUTOCONTENIDO (Byte mode, V1–V12)
+       ECC Nivel H (30%) con respaldo automático a Nivel M (15%)
+       ============================================================ */
+    const QR_GF_EXP = new Uint8Array(512);
+    const QR_GF_LOG = new Uint8Array(256);
+    (() => {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        QR_GF_EXP[i] = x;
+        QR_GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+    })();
+
+    const QR_EC_H = {
+      1: [17, 1, 9, 0, 0],  2: [28, 1, 16, 0, 0], 3: [22, 2, 13, 0, 0], 4: [16, 4, 9, 0, 0],
+      5: [22, 2, 11, 2, 12], 6: [28, 4, 15, 0, 0], 7: [26, 4, 13, 1, 14], 8: [26, 4, 14, 2, 15],
+      9: [24, 4, 12, 4, 13], 10: [28, 6, 15, 2, 16], 11: [24, 3, 12, 8, 13], 12: [28, 7, 14, 4, 15]
+    };
+    const QR_EC_M = {
+      1: [10, 1, 16, 0, 0], 2: [16, 1, 28, 0, 0], 3: [26, 1, 44, 0, 0], 4: [18, 2, 32, 0, 0],
+      5: [24, 2, 43, 0, 0], 6: [16, 4, 27, 0, 0], 7: [18, 4, 31, 0, 0], 8: [22, 2, 38, 2, 39],
+      9: [22, 3, 36, 2, 37], 10: [26, 4, 43, 1, 44], 11: [30, 1, 50, 4, 51], 12: [22, 6, 36, 2, 37]
+    };
+    const QR_ALIGN_POS = {
+      1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+      7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50], 11: [6, 30, 54], 12: [6, 32, 58]
+    };
+
+    function qrGfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+    }
+
+    function qrRsGenPoly(deg) {
+      let g = [1];
+      for (let i = 0; i < deg; i++) {
+        const ng = new Array(g.length + 1).fill(0);
+        const root = QR_GF_EXP[i];
+        for (let j = 0; j < g.length; j++) {
+          ng[j] ^= g[j];
+          ng[j + 1] ^= qrGfMul(g[j], root);
+        }
+        g = ng;
+      }
+      return g;
+    }
+
+    function qrRsRemainder(data, ecLen) {
+      const gen = qrRsGenPoly(ecLen);
+      const res = new Array(ecLen).fill(0);
+      for (let k = 0; k < data.length; k++) {
+        const f = data[k] ^ res[0];
+        res.shift();
+        res.push(0);
+        for (let i = 0; i < ecLen; i++) res[i] ^= qrGfMul(gen[i + 1], f);
+      }
+      return res;
+    }
+
+    function qrFormatBits(eccBits, mask) {
+      const data = (eccBits << 3) | mask;
+      let rem = data << 10;
+      for (let i = 14; i >= 10; i--) {
+        if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+      }
+      return ((data << 10) | rem) ^ 0x5412;
+    }
+
+    function qrVersionBits(ver) {
+      let rem = ver << 12;
+      for (let i = 17; i >= 12; i--) {
+        if ((rem >> i) & 1) rem ^= 0x1f25 << (i - 12);
+      }
+      return (ver << 12) | rem;
+    }
+
+    function qrMaskFn(m, r, c) {
+      switch (m) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+    }
+
+    function qrEncodeText(text) {
+      const encoder = new TextEncoder();
+      const raw = encoder.encode(text);
+
+      let level = 'H';
+      let table = QR_EC_H;
+      let ver = null;
+      for (let v = 1; v <= 12; v++) {
+        const [, g1b, g1d, g2b, g2d] = table[v];
+        const cap = Math.floor(((g1b * g1d + g2b * g2d) * 8 - 4 - (v <= 9 ? 8 : 16)) / 8);
+        if (raw.length <= cap) { ver = v; break; }
+      }
+      if (ver === null) {
+        level = 'M';
+        table = QR_EC_M;
+        for (let v = 1; v <= 12; v++) {
+          const [, g1b, g1d, g2b, g2d] = table[v];
+          const cap = Math.floor(((g1b * g1d + g2b * g2d) * 8 - 4 - (v <= 9 ? 8 : 16)) / 8);
+          if (raw.length <= cap) { ver = v; break; }
+        }
+      }
+      if (ver === null) throw new Error('La URL excede el límite máximo de 287 bytes.');
+
+      const eccBits = level === 'H' ? 2 : 0;
+      const [ecLen, g1b, g1d, g2b, g2d] = table[ver];
+      const totalDataCw = g1b * g1d + g2b * g2d;
+      const countBits = ver <= 9 ? 8 : 16;
+
+      const bits = [];
+      const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      push(4, 4);
+      push(raw.length, countBits);
+      for (let i = 0; i < raw.length; i++) push(raw[i], 8);
+      push(0, Math.min(4, totalDataCw * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+        dataCw.push(byte);
+      }
+      let pi = 0;
+      while (dataCw.length < totalDataCw) {
+        dataCw.push(pi % 2 === 0 ? 0xec : 0x11);
+        pi++;
+      }
+
+      const bd = [], be = [];
+      let off = 0;
+      for (let b = 0; b < g1b; b++) {
+        const blk = dataCw.slice(off, off + g1d); off += g1d;
+        bd.push(blk); be.push(qrRsRemainder(blk, ecLen));
+      }
+      for (let b = 0; b < g2b; b++) {
+        const blk = dataCw.slice(off, off + g2d); off += g2d;
+        bd.push(blk); be.push(qrRsRemainder(blk, ecLen));
+      }
+
+      const inter = [];
+      const maxD = Math.max(...bd.map(b => b.length));
+      for (let i = 0; i < maxD; i++) for (const b of bd) if (i < b.length) inter.push(b[i]);
+      for (let i = 0; i < ecLen; i++) for (const e of be) inter.push(e[i]);
+
+      const allBits = [];
+      for (const cw of inter) for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+
+      const size = 17 + 4 * ver;
+      const grid = Array.from({ length: size }, () => new Array(size).fill(false));
+      const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+      const setFunc = (r, c, d) => { grid[r][c] = d; isFunc[r][c] = true; };
+
+      const placeFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              const inO = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const dark = inO && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFunc(r, c, dark);
+            }
+          }
+        }
+      };
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      const pos = QR_ALIGN_POS[ver];
+      for (const r of pos) {
+        for (const c of pos) {
+          if ((r === 6 && c === 6) || (r === 6 && c === pos[pos.length - 1]) || (r === pos[pos.length - 1] && c === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+
+      setFunc(size - 8, 8, true);
+      for (let i = 0; i < 9; i++) {
+        if (!isFunc[8][i]) setFunc(8, i, false);
+        if (!isFunc[i][8]) setFunc(i, 8, false);
+      }
+      for (let i = 0; i < 8; i++) {
+        if (!isFunc[8][size - 1 - i]) setFunc(8, size - 1 - i, false);
+        if (i < 7 && !isFunc[size - 1 - i][8]) setFunc(size - 1 - i, 8, false);
+      }
+
+      if (ver >= 7) {
+        const vb = qrVersionBits(ver);
+        for (let i = 0; i < 18; i++) {
+          const bit = Boolean((vb >> i) & 1);
+          const a = size - 11 + (i % 3);
+          const b = Math.floor(i / 3);
+          setFunc(a, b, bit);
+          setFunc(b, a, bit);
+        }
+      }
+
+      let bi = 0, right = size - 1, up = true;
+      while (right > 0) {
+        if (right === 6) right -= 1;
+        for (let step = 0; step < size; step++) {
+          const r = up ? (size - 1 - step) : step;
+          for (const c of [right, right - 1]) {
+            if (!isFunc[r][c]) {
+              grid[r][c] = bi < allBits.length ? Boolean(allBits[bi]) : false;
+              bi++;
+            }
+          }
+        }
+        up = !up;
+        right -= 2;
+      }
+
+      const drawFormat = (g, m) => {
+        const fb = qrFormatBits(eccBits, m);
+        for (let i = 0; i < 15; i++) {
+          const bit = Boolean((fb >> i) & 1);
+          if (i < 6) g[i][8] = bit;
+          else if (i < 8) g[i + 1][8] = bit;
+          else g[size - 15 + i][8] = bit;
+          if (i < 8) g[8][size - i - 1] = bit;
+          else if (i < 9) g[8][15 - i] = bit;
+          else g[8][15 - i - 1] = bit;
+        }
+        g[size - 8][8] = true;
+      };
+
+      const scoreMask = (g) => {
+        let sc = 0;
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            if (g[r][c] === g[r][c - 1]) run++;
+            else { if (run >= 5) sc += run - 2; run = 1; }
+          }
+          if (run >= 5) sc += run - 2;
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (g[r][c] === g[r - 1][c]) run++;
+            else { if (run >= 5) sc += run - 2; run = 1; }
+          }
+          if (run >= 5) sc += run - 2;
+        }
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const v = g[r][c];
+            if (g[r][c + 1] === v && g[r + 1][c] === v && g[r + 1][c + 1] === v) sc += 3;
+          }
+        }
+        const p1 = '10111010000', p2 = '00001011101';
+        for (let r = 0; r < size; r++) {
+          let s = '';
+          for (let c = 0; c < size; c++) s += g[r][c] ? '1' : '0';
+          for (let c = 0; c <= size - 11; c++) {
+            const sub = s.slice(c, c + 11);
+            if (sub === p1 || sub === p2) sc += 40;
+          }
+        }
+        for (let c = 0; c < size; c++) {
+          let s = '';
+          for (let r = 0; r < size; r++) s += g[r][c] ? '1' : '0';
+          for (let r = 0; r <= size - 11; r++) {
+            const sub = s.slice(r, r + 11);
+            if (sub === p1 || sub === p2) sc += 40;
+          }
+        }
+        let dark = 0;
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (g[r][c]) dark++;
+        const pct = (dark * 100) / (size * size);
+        sc += Math.floor(Math.abs(pct - 50) / 5) * 10;
+        return sc;
+      };
+
+      let bestScore = Infinity;
+      let bestGrid = null;
+      for (let m = 0; m < 8; m++) {
+        const mg = grid.map(row => row.slice());
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunc[r][c] && qrMaskFn(m, r, c)) mg[r][c] = !mg[r][c];
+          }
+        }
+        drawFormat(mg, m);
+        const sc = scoreMask(mg);
+        if (sc < bestScore) { bestScore = sc; bestGrid = mg; }
+      }
+
+      return { version: ver, size, level, grid: bestGrid };
+    }
+
+    /* ============================================================
+       RENDER DE FICHAS QR IMPRIMIBLES CON LOGOS FC + ARQKAOS
+       ============================================================ */
+    const DEFAULT_VERCEL_BASE = 'https://plataforma-ar-blond.vercel.app/';
+    const DISC_COLORS = {
+      arquitectura:   { stripe: '#b98f58', badgeBg: '#f8f2e8', badgeFg: '#6c4d27', badgeBorder: '#dfc9a6' },
+      estructura:     { stripe: '#8b5e34', badgeBg: '#f5efe8', badgeFg: '#5d3d20', badgeBorder: '#d7c1aa' },
+      hidrosanitario: { stripe: '#0284c7', badgeBg: '#e8f5fc', badgeFg: '#075985', badgeBorder: '#a9d7f0' },
+      electrico:      { stripe: '#ea580c', badgeBg: '#fff1e8', badgeFg: '#9a3412', badgeBorder: '#f4c09e' }
+    };
+
+    const qrModal = document.getElementById('qr-modal');
+    const qrSheetModal = document.getElementById('qr-sheet-modal');
+    const qrPreviewCanvas = document.getElementById('qr-preview-canvas');
+    const qrBaseInput = document.getElementById('qr-base-input');
+    const qrSheetBaseInput = document.getElementById('qr-sheet-base-input');
+    const qrLogoToggle = document.getElementById('qr-logo-toggle');
+    const qrSheetLogoToggle = document.getElementById('qr-sheet-logo-toggle');
+    const qrTargetUrlEl = document.getElementById('qr-target-url');
+    const qrEccNoteEl = document.getElementById('qr-ecc-note');
+    const qrSheetGrid = document.getElementById('qr-sheet-grid');
+    const printStage = document.getElementById('print-stage');
+
+    let proyectoQrActual = null;
+    let alcanceHoja = 'todos';
+    let logoFcImg = null;
+    let logoAkImg = null;
+    let logosCargadosPromise = null;
+
+    function cargarImagen(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function asegurarLogosListos() {
+      if (!logosCargadosPromise) {
+        logosCargadosPromise = Promise.all([
+          cargarImagen(LOGO_FC_SRC),
+          cargarImagen(LOGO_ARQKAOS_SRC)
+        ]).then(([fc, ak]) => {
+          logoFcImg = fc;
+          logoAkImg = ak;
+        });
+      }
+      return logosCargadosPromise;
+    }
+
+    function obtenerUrlBaseInicial() {
+      const saved = (() => { try { return localStorage.getItem('arqkaos-qr-base-url'); } catch (e) { return null; } })();
+      const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+      const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(window.location.hostname);
+      if (isHttp && !isLocal) {
+        return saved || new URL('./', window.location.href).href;
+      }
+      return saved || DEFAULT_VERCEL_BASE;
+    }
+
+    function normalizarUrlBase(raw) {
+      let s = (raw || '').trim();
+      if (!s) s = DEFAULT_VERCEL_BASE;
+      if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+      s = s.replace(/index\.html(\?.*)?$/i, '').replace(/visor\.html(\?.*)?$/i, '');
+      if (!s.endsWith('/')) s += '/';
+      return s;
+    }
+
+    function construirUrlVisor(baseRaw, id) {
+      const base = normalizarUrlBase(baseRaw);
+      return `${base}visor.html?id=${encodeURIComponent(id)}`;
+    }
+
+    function dibujarRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function ajustarTextoLineas(ctx, texto, maxWidth, maxLines) {
+      const palabras = String(texto || '').split(/\s+/).filter(Boolean);
+      const lineas = [];
+      let actual = '';
+      for (const p of palabras) {
+        const prueba = actual ? `${actual} ${p}` : p;
+        if (ctx.measureText(prueba).width <= maxWidth) {
+          actual = prueba;
+        } else {
+          if (actual) lineas.push(actual);
+          actual = p;
+          if (lineas.length >= maxLines - 1) break;
+        }
+      }
+      if (actual && lineas.length < maxLines) lineas.push(actual);
+      return lineas;
+    }
+
+    function dibujarQrEnCanvas(ctx, qr, x, y, sizePx, includeCenterLogo, stripeColor) {
+      const quiet = 4;
+      const totalModules = qr.size + quiet * 2;
+      const modPx = sizePx / totalModules;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, sizePx, sizePx);
+
+      ctx.fillStyle = '#111111';
+      for (let r = 0; r < qr.size; r++) {
+        for (let c = 0; c < qr.size; c++) {
+          if (qr.grid[r][c]) {
+            const mx = Math.floor(x + (c + quiet) * modPx);
+            const my = Math.floor(y + (r + quiet) * modPx);
+            const mx2 = Math.ceil(x + (c + quiet + 1) * modPx);
+            const my2 = Math.ceil(y + (r + quiet + 1) * modPx);
+            ctx.fillRect(mx, my, mx2 - mx, my2 - my);
+          }
+        }
+      }
+
+      if (includeCenterLogo && qr.level === 'H' && logoFcImg) {
+        const qrInnerPx = qr.size * modPx;
+        const lw = qrInnerPx * 0.19;
+        const lh = lw * (logoFcImg.height / logoFcImg.width);
+        const pad = Math.max(8, sizePx * 0.016);
+        const cx = x + sizePx / 2;
+        const cy = y + sizePx / 2;
+        const bx = cx - lw / 2 - pad;
+        const by = cy - lh / 2 - pad;
+        const bw = lw + pad * 2;
+        const bh = lh + pad * 2;
+
+        ctx.save();
+        dibujarRoundRect(ctx, bx, by, bw, bh, Math.max(8, pad * 0.9));
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, sizePx * 0.004);
+        ctx.strokeStyle = stripeColor || '#b98f58';
+        ctx.stroke();
+        ctx.drawImage(logoFcImg, cx - lw / 2, cy - lh / 2, lw, lh);
+        ctx.restore();
+      }
+    }
+
+    async function renderFichaCanvas(canvas, p, url, includeLogo) {
+      await asegurarLogosListos();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const W = 960;
+      const H = 1260;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const discNombre = nombreDisciplinaPrincipal(p);
+      const discKey = claveDisciplina(discNombre);
+      const palette = DISC_COLORS[discKey] || DISC_COLORS.arquitectura;
+      const tituloBase = tituloBaseProyecto(p);
+      const qr = qrEncodeText(url);
+      const logoAplicado = includeLogo && qr.level === 'H';
+
+      // Fondo blanco puro (impresión óptima con o sin "Gráficos de fondo")
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Marco editorial fino
+      ctx.save();
+      dibujarRoundRect(ctx, 22, 22, W - 44, H - 44, 28);
+      ctx.strokeStyle = '#e4dfd7';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Barra de acento superior por disciplina
+      ctx.save();
+      dibujarRoundRect(ctx, 64, 48, W - 128, 10, 5);
+      ctx.fillStyle = palette.stripe;
+      ctx.fill();
+      ctx.restore();
+
+      // Cabecera con ambos logotipos FC | ArqKAOS (en tinta negra pura)
+      const headerY = 92;
+      if (logoFcImg && logoAkImg) {
+        const fcH = 82;
+        const fcW = fcH * (logoFcImg.width / logoFcImg.height);
+        const akH = 74;
+        const akW = akH * (logoAkImg.width / logoAkImg.height);
+        const gap = 36;
+        const totalW = fcW + gap + 2 + gap + akW;
+        const startX = (W - totalW) / 2;
+
+        ctx.drawImage(logoFcImg, startX, headerY, fcW, fcH);
+        ctx.fillStyle = '#d4cdc2';
+        ctx.fillRect(startX + fcW + gap, headerY + 12, 2, fcH - 22);
+        ctx.drawImage(logoAkImg, startX + fcW + gap + 2 + gap, headerY + 4, akW, akH);
+      }
+
+      // Divisor fino bajo cabecera
+      ctx.fillStyle = '#ece7df';
+      ctx.fillRect(64, 196, W - 128, 2);
+
+      // Badge de disciplina
+      const badgeText = discNombre.toUpperCase();
+      ctx.font = '700 22px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      const tw = ctx.measureText(badgeText).width;
+      const bw = tw + 56;
+      const bh = 46;
+      const bx = (W - bw) / 2;
+      const by = 222;
+      ctx.save();
+      dibujarRoundRect(ctx, bx, by, bw, bh, 23);
+      ctx.fillStyle = palette.badgeBg;
+      ctx.fill();
+      ctx.strokeStyle = palette.badgeBorder;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = palette.badgeFg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, W / 2, by + bh / 2 + 1);
+
+      // Título del proyecto
+      ctx.fillStyle = '#14171d';
+      ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
+      const lines = ajustarTextoLineas(ctx, tituloBase, W - 128, 2);
+      let ty = 318;
+      lines.forEach(line => {
+        ctx.fillText(line, W / 2, ty);
+        ty += 60;
+      });
+
+      // Ubicación
+      ctx.fillStyle = '#5f5b55';
+      ctx.font = '500 24px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText(p.ubicacion || 'Supervisión en sitio', W / 2, ty + 4);
+
+      // Contenedor y código QR de alta precisión
+      const qrSize = 576;
+      const qrX = (W - qrSize) / 2;
+      const qrY = Math.max(412, ty + 34);
+
+      ctx.save();
+      dibujarRoundRect(ctx, qrX - 18, qrY - 18, qrSize + 36, qrSize + 36, 22);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = palette.badgeBorder;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+
+      dibujarQrEnCanvas(ctx, qr, qrX, qrY, qrSize, logoAplicado, palette.stripe);
+
+      // Instrucciones breves de campo
+      const instY = qrY + qrSize + 58;
+      ctx.fillStyle = '#1f242d';
+      ctx.font = '700 23px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText('1. Escanea con la cámara de tu celular', W / 2, instY);
+      ctx.fillStyle = '#57534e';
+      ctx.font = '500 21px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText('2. Toca "Escanear Piso y Ver en AR (1:1)" → "Fijar AR"', W / 2, instY + 34);
+
+      // URL y pie de contacto
+      const footDivY = H - 108;
+      ctx.fillStyle = '#ece7df';
+      ctx.fillRect(64, footDivY, W - 128, 2);
+
+      ctx.fillStyle = '#78716c';
+      ctx.font = '500 18px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      const urlCorta = url.length > 68 ? (url.slice(0, 65) + '…') : url;
+      ctx.fillText(urlCorta, W / 2, footDivY + 30);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1f242d';
+      ctx.font = '700 22px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText('Arq. Fernando Cantú · 998 2415 169', 64, footDivY + 68);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.badgeFg;
+      ctx.font = '700 18px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+      ctx.fillText(`OBRA 1:1 · QR V${qr.version}-${qr.level}`, W - 64, footDivY + 68);
+
+      ctx.textAlign = 'center';
+      return { qr, logoAplicado };
+    }
+
+    function descargarDataUrl(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function guardarBaseUrl(raw) {
+      const norm = normalizarUrlBase(raw);
+      try { localStorage.setItem('arqkaos-qr-base-url', norm); } catch (e) {}
+      if (qrBaseInput) qrBaseInput.value = norm;
+      if (qrSheetBaseInput) qrSheetBaseInput.value = norm;
+      return norm;
+    }
+
+    async function actualizarPreviewModalQr() {
+      if (!proyectoQrActual) return;
+      const base = normalizarUrlBase(qrBaseInput.value);
+      const url = construirUrlVisor(base, proyectoQrActual.id);
+      qrTargetUrlEl.textContent = url;
+      try {
+        const res = await renderFichaCanvas(qrPreviewCanvas, proyectoQrActual, url, qrLogoToggle.checked);
+        if (qrLogoToggle.checked && res.qr.level !== 'H') {
+          qrEccNoteEl.textContent = `URL extensa: se cambió a ECC-${res.qr.level} (sin logo central para mantener lectura fiable).`;
+        } else {
+          qrEccNoteEl.textContent = `Código QR V${res.qr.version} · Nivel ${res.qr.level} ${res.qr.level === 'H' ? '(30% recuperación ante polvo/rayones en obra).' : '(15% recuperación).'}`;
+        }
+      } catch (e) {
+        qrEccNoteEl.textContent = `Error: ${e.message}`;
+      }
+    }
+
+    async function abrirModalQr(p) {
+      cerrarBrandCard();
+      proyectoQrActual = p;
+      const base = obtenerUrlBaseInicial();
+      qrBaseInput.value = base;
+      qrSheetBaseInput.value = base;
+      document.getElementById('qr-modal-title').textContent = tituloBaseProyecto(p);
+      document.getElementById('qr-modal-sub').textContent = `${nombreDisciplinaPrincipal(p)} · ${p.ubicacion || 'En sitio'}`;
+      qrModal.classList.add('open');
+      await actualizarPreviewModalQr();
+    }
+
+    function cerrarModalQr() {
+      qrModal.classList.remove('open');
+    }
+
+    async function descargarFichaQrActual() {
+      if (!proyectoQrActual) return;
+      await actualizarPreviewModalQr();
+      descargarDataUrl(qrPreviewCanvas.toDataURL('image/png'), `QR-Ficha-${proyectoQrActual.id}.png`);
+      mostrarToast('Ficha QR descargada (PNG alta resolución).');
+    }
+
+    async function descargarSoloQrActual() {
+      if (!proyectoQrActual) return;
+      await asegurarLogosListos();
+      const url = construirUrlVisor(qrBaseInput.value, proyectoQrActual.id);
+      const discKey = claveDisciplina(nombreDisciplinaPrincipal(proyectoQrActual));
+      const palette = DISC_COLORS[discKey] || DISC_COLORS.arquitectura;
+      const qr = qrEncodeText(url);
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      dibujarQrEnCanvas(ctx, qr, 0, 0, 1024, qrLogoToggle.checked && qr.level === 'H', palette.stripe);
+      descargarDataUrl(c.toDataURL('image/png'), `QR-Solo-${proyectoQrActual.id}.png`);
+      mostrarToast('QR cuadrado descargado (ideal para planos).');
+    }
+
+    function ejecutarImpresionImagenes(dataUrls, esUnica) {
+      printStage.innerHTML = '';
+      printStage.classList.toggle('single-print', Boolean(esUnica));
+      dataUrls.forEach(src => {
+        const slot = document.createElement('div');
+        slot.className = 'print-card-slot';
+        const img = document.createElement('img');
+        img.src = src;
+        slot.appendChild(img);
+        printStage.appendChild(slot);
+      });
+      const imgs = Array.from(printStage.querySelectorAll('img'));
+      Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })))
+        .then(() => setTimeout(() => window.print(), 120));
+    }
+
+    async function imprimirFichaQrActual() {
+      if (!proyectoQrActual) return;
+      await actualizarPreviewModalQr();
+      ejecutarImpresionImagenes([qrPreviewCanvas.toDataURL('image/png')], true);
+    }
+
+    function proyectosParaHoja() {
+      if (alcanceHoja === 'rio') {
+        return todosProyectos.filter(p => (p.id || '').toLowerCase().startsWith('casa-rio'));
+      }
+      return todosProyectos;
+    }
+
+    async function renderHojaQr() {
+      const lista = proyectosParaHoja();
+      const base = normalizarUrlBase(qrSheetBaseInput.value);
+      const includeLogo = qrSheetLogoToggle.checked;
+      qrSheetGrid.innerHTML = '';
+
+      for (const p of lista) {
+        const url = construirUrlVisor(base, p.id);
+        const c = document.createElement('canvas');
+        await renderFichaCanvas(c, p, url, includeLogo);
+        const dataUrl = c.toDataURL('image/png');
+
+        const item = document.createElement('div');
+        item.className = 'qr-sheet-item';
+
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.alt = `Ficha QR ${p.nombre || p.id}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'qr-sheet-item-actions';
+
+        const dl = document.createElement('button');
+        dl.type = 'button';
+        dl.className = 'qr-sheet-mini-btn';
+        dl.textContent = 'Descargar PNG';
+        dl.onclick = () => {
+          descargarDataUrl(dataUrl, `QR-Ficha-${p.id}.png`);
+          mostrarToast(`Descargada ficha de ${nombreDisciplinaPrincipal(p)}.`);
+        };
+
+        const solo = document.createElement('button');
+        solo.type = 'button';
+        solo.className = 'qr-sheet-mini-btn';
+        solo.textContent = 'Solo QR';
+        solo.onclick = async () => {
+          const qr = qrEncodeText(url);
+          const pal = DISC_COLORS[claveDisciplina(nombreDisciplinaPrincipal(p))] || DISC_COLORS.arquitectura;
+          const sc = document.createElement('canvas');
+          sc.width = 1024; sc.height = 1024;
+          dibujarQrEnCanvas(sc.getContext('2d'), qr, 0, 0, 1024, includeLogo && qr.level === 'H', pal.stripe);
+          descargarDataUrl(sc.toDataURL('image/png'), `QR-Solo-${p.id}.png`);
+          mostrarToast(`QR cuadrado descargado (${p.id}).`);
+        };
+
+        actions.append(dl, solo);
+        item.append(img, actions);
+        qrSheetGrid.appendChild(item);
+      }
+    }
+
+    async function abrirHojaQr() {
+      cerrarBrandCard();
+      const base = obtenerUrlBaseInicial();
+      qrBaseInput.value = base;
+      qrSheetBaseInput.value = base;
+      qrSheetLogoToggle.checked = qrLogoToggle.checked;
+      qrSheetModal.classList.add('open');
+      await renderHojaQr();
+    }
+
+    function abrirHojaDesdeIndividual() {
+      cerrarModalQr();
+      abrirHojaQr();
+    }
+
+    function cerrarHojaQr() {
+      qrSheetModal.classList.remove('open');
+    }
+
+    function cambiarAlcanceHoja(scope) {
+      alcanceHoja = scope;
+      document.querySelectorAll('#qr-sheet-scope .chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scope === scope);
+      });
+      renderHojaQr();
+    }
+
+    function imprimirHojaCompleta() {
+      const imgs = Array.from(qrSheetGrid.querySelectorAll('img')).map(i => i.src);
+      if (imgs.length === 0) {
+        mostrarToast('No hay fichas QR para imprimir.');
+        return;
+      }
+      ejecutarImpresionImagenes(imgs, false);
+    }
+
+    qrBaseInput.addEventListener('change', () => {
+      guardarBaseUrl(qrBaseInput.value);
+      actualizarPreviewModalQr();
+    });
+    qrBaseInput.addEventListener('input', () => {
+      if (qrBaseInput.value.trim().length > 8) actualizarPreviewModalQr();
+    });
+    qrLogoToggle.addEventListener('change', () => {
+      qrSheetLogoToggle.checked = qrLogoToggle.checked;
+      actualizarPreviewModalQr();
+    });
+
+    qrSheetBaseInput.addEventListener('change', () => {
+      guardarBaseUrl(qrSheetBaseInput.value);
+      renderHojaQr();
+    });
+    qrSheetLogoToggle.addEventListener('change', () => {
+      qrLogoToggle.checked = qrSheetLogoToggle.checked;
+      renderHojaQr();
+    });
+
+    [qrModal, qrSheetModal].forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        cerrarModalQr();
+        cerrarHojaQr();
+        cerrarBrandCard();
+      }
+    });
+
     function iniciar() {
       inicializarLogos();
+      asegurarLogosListos();
       aplicarTemaGuardado();
       setTimeout(ocultarLoader, 6000);
       cargarProyectos();
